@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Pulse Student 🎓
 
 A comprehensive platform where students can post issues, share resources, see college events, and admins can manage everything.
@@ -347,3 +348,7 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 **Live Demo**: http://localhost:3000 (after running `npm start`)
 
 For any questions or suggestions, please feel free to reach out!
+=======
+# student_pulse
+This is my final year project
+>>>>>>> e0bbf6933893462e7b105c6cfe62f9a362f12d37
