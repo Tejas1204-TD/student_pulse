@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Post Creation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <h1>Test Post Creation</h1>
+    <p>This is a temporary test page to debug post creation issues.</p>
+    
+    <div style="margin-bottom: 20px; padding: 15px; background-color: #e7f3ff; border: 1px solid #b3d7ff; border-radius: 5px;">
+        <button id="testLogin" style="margin-right: 10px;">Test Login (Set Cookie)</button>
+        <button id="checkAuth" style="margin-right: 10px;">Check Auth Status</button>
+        <a href="/profile" target="_blank" style="margin-left: 10px;">Open Profile Page</a>
+    </div>
+    
+    <form id="testForm" enctype="multipart/form-data">
+        <div class="form-group">
+            <label for="title">Title:</label>
+            <input type="text" id="title" name="title" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="category">Category:</label>
+            <select id="category" name="category" required>
+                <option value="">Select Category</option>
+                <option value="Academic">Academic</option>
+                <option value="Infrastructure">Infrastructure</option>
+                <option value="Food">Food</option>
+                <option value="Transport">Transport</option>
+                <option value="Sports">Sports</option>
+                <option value="Hostel">Hostel</option>
+                <option value="Events">Events</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="description">Description:</label>
+            <textarea id="description" name="description" rows="4" required></textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="postImage">Image (Optional):</label>
+            <input type="file" id="postImage" name="postImage" accept="image/*">
+        </div>
+        
+        <button type="submit">Create Test Post</button>
+    </form>
+    
+    <div id="result"></div>
+    
+    <script>
+        document.getElementById('testForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const resultDiv = document.getElementById('result');
+            
+            console.log('Submitting test form...');
+            
+            fetch('/test-create-post', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                console.log('Response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('Response data:', data);
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="result success">
+                            <strong>Success!</strong> ${data.message}<br>
+                            Post ID: ${data.postId}
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="result error">
+                            <strong>Error:</strong> ${data.error}
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                resultDiv.innerHTML = `
+                    <div class="result error">
+                        <strong>Network Error:</strong> ${error.message}
+                    </div>
+                `;
+            });
+        });
+        
+        // Test login functionality
+        document.getElementById('testLogin').addEventListener('click', function() {
+            fetch('/test-login', {
+                method: 'POST',
+                credentials: 'include'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Test login successful! You can now try the profile page.');
+                } else {
+                    alert('Login failed: ' + data.error);
+                }
+            })
+            .catch(error => {
+                alert('Login error: ' + error.message);
+            });
+        });
+        
+        // Check authentication status
+        document.getElementById('checkAuth').addEventListener('click', function() {
+            fetch('/profile', {
+                method: 'GET',
+                credentials: 'include'
+            })
+            .then(response => {
+                if (response.ok) {
+                    alert('Authentication OK! You can access the profile page.');
+                } else if (response.status === 302 || response.redirected) {
+                    alert('Not authenticated - would redirect to login page.');
+                } else {
+                    alert('Auth check failed with status: ' + response.status);
+                }
+            })
+            .catch(error => {
+                alert('Auth check error: ' + error.message);
+            });
+        });
+    </script>
+</body>
+</html>

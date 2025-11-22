@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pulse Student - Meet</title>
+    <link rel="stylesheet" href="/css/meet.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-left">
+            <div class="logo">
+                <i class="fas fa-heartbeat"></i>
+                <span>Pulse Student</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/events">Events</a></li>
+                <li><a href="/resources">Resources</a></li>
+                <li><a href="/meet" class="active">Meet</a></li>
+                <% if (isAuthenticated) { %>
+                <li><a href="/profile">Profile</a></li>
+                <% } %>
+            </ul>
+        </div>
+        <div class="navbar-right">
+            <button class="theme-toggle" onclick="toggleTheme()">
+                <i class="fas fa-moon"></i>
+            </button>
+            <% if (isAuthenticated && user) { %>
+                <!-- Authenticated User Menu -->
+                <div class="user-menu">
+                    <% if (user.role === 'admin') { %>
+                        <a href="/admin/dashboard" class="nav-btn admin-panel-btn" title="Admin Panel">
+                            <i class="fas fa-tachometer-alt"></i>
+                            Admin Panel
+                        </a>
+                    <% } %>
+                    <span class="user-info">
+                        <i class="fas fa-user-circle"></i>
+                        <%= user.name %>
+                    </span>
+                    <button class="nav-btn logout-btn" onclick="handleLogout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </button>
+                </div>
+            <% } else { %>
+                <!-- Guest User Menu -->
+                <a href="/login" class="nav-btn">Login</a>
+                <a href="/register" class="nav-btn">Register</a>
+                <a href="/admin-login" class="nav-btn admin-btn">Admin Login</a>
+            <% } %>
+            <a href="/about" class="nav-btn">About Us</a>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="page-header">
+            <h1><i class="fas fa-video"></i> Video Meetings</h1>
+            <p>Schedule meetings for serious issues and discussions</p>
+        </div>
+
+        <!-- Schedule Meeting Form Section -->
+        <div class="section">
+            <h2><i class="fas fa-calendar-plus"></i> Schedule New Meeting</h2>
+            <div class="schedule-form-container">
+                <form id="scheduleMeetingForm" class="schedule-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="relatedIssue">Related Issue (Optional)</label>
+                            <select id="relatedIssue" name="relatedIssue">
+                                <option value="">Select an issue</option>
+                                <option value="PK001">Parking Area Crisis - 24 votes</option>
+                                <option value="CF001">Canteen Food Quality - 18 votes</option>
+                                <option value="LB001">Library Hours Extension - 15 votes</option>
+                                <option value="WF001">WiFi Connectivity Issues - 12 votes</option>
+                                <option value="AC001">AC Issues in Classrooms - 8 votes</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="meetingTitle">Meeting Title *</label>
+                            <input type="text" id="meetingTitle" name="meetingTitle" placeholder="Enter meeting title" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="meetingDate">Meeting Date *</label>
+                            <input type="date" id="meetingDate" name="meetingDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="meetingTime">Meeting Time *</label>
+                            <input type="time" id="meetingTime" name="meetingTime" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="meetingDescription">Meeting Description *</label>
+                        <textarea id="meetingDescription" name="meetingDescription" rows="4" placeholder="Describe the purpose and agenda of this meeting..." required></textarea>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="generate-btn">
+                            <i class="fas fa-video"></i>
+                            Generate Meeting
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Scheduled Meetings Section -->
+        <div class="section">
+            <h2><i class="fas fa-calendar-check"></i> Scheduled Meetings</h2>
+            <div id="meetingsGrid" class="meetings-grid">
+                <div class="meeting-card active">
+                    <div class="meeting-header">
+                        <h3>Parking Area Crisis Discussion</h3>
+                        <span class="meeting-status live">LIVE</span>
+                    </div>
+                    <div class="meeting-details">
+                        <div class="detail-item">
+                            <i class="fas fa-clock"></i>
+                            <span>Started: 2:30 PM</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-users"></i>
+                            <span>12 participants</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-user-tie"></i>
+                            <span>Host: Admin</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-tag"></i>
+                            <span>Issue ID: #PK001</span>
+                        </div>
+                    </div>
+                    <div class="meeting-description">
+                        <p>Emergency meeting to discuss the critical parking shortage issue that has received 24+ votes. Immediate solutions needed.</p>
+                    </div>
+                    <div class="meeting-actions">
+                        <button class="join-btn">
+                            <i class="fas fa-video"></i>
+                            Join Meeting
+                        </button>
+                        <button class="info-btn">
+                            <i class="fas fa-info-circle"></i>
+                            Meeting Info
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming Meetings Section -->
+        <div class="section">
+            <h2><i class="fas fa-calendar-check"></i> Upcoming Meetings</h2>
+            <div class="meetings-grid">
+                <div class="meeting-card upcoming">
+                    <div class="meeting-header">
+                        <h3>Canteen Food Quality Improvement</h3>
+                        <span class="meeting-status scheduled">SCHEDULED</span>
+                    </div>
+                    <div class="meeting-details">
+                        <div class="detail-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>Tomorrow, 3:00 PM</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-clock"></i>
+                            <span>Duration: 45 minutes</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-user-tie"></i>
+                            <span>Host: Admin</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-tag"></i>
+                            <span>Issue ID: #CF002</span>
+                        </div>
+                    </div>
+                    <div class="meeting-description">
+                        <p>Meeting with canteen management and student representatives to address food quality concerns raised by 31+ students.</p>
+                    </div>
+                    <div class="meeting-actions">
+                        <button class="reminder-btn">
+                            <i class="fas fa-bell"></i>
+                            Set Reminder
+                        </button>
+                        <button class="info-btn">
+                            <i class="fas fa-info-circle"></i>
+                            Meeting Info
+                        </button>
+                    </div>
+                </div>
+
+                <div class="meeting-card upcoming">
+                    <div class="meeting-header">
+                        <h3>WiFi Infrastructure Upgrade Planning</h3>
+                        <span class="meeting-status scheduled">SCHEDULED</span>
+                    </div>
+                    <div class="meeting-details">
+                        <div class="detail-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>Oct 5, 11:00 AM</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-clock"></i>
+                            <span>Duration: 60 minutes</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-user-tie"></i>
+                            <span>Host: IT Admin</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-tag"></i>
+                            <span>Issue ID: #WF003</span>
+                        </div>
+                    </div>
+                    <div class="meeting-description">
+                        <p>Technical meeting with IT department to plan WiFi infrastructure improvements for library and academic blocks.</p>
+                    </div>
+                    <div class="meeting-actions">
+                        <button class="reminder-btn">
+                            <i class="fas fa-bell"></i>
+                            Set Reminder
+                        </button>
+                        <button class="info-btn">
+                            <i class="fas fa-info-circle"></i>
+                            Meeting Info
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Past Meetings Section -->
+        <div class="section">
+            <h2><i class="fas fa-history"></i> Past Meetings</h2>
+            <div class="meetings-grid">
+                <div class="meeting-card completed">
+                    <div class="meeting-header">
+                        <h3>Lab Equipment Procurement Discussion</h3>
+                        <span class="meeting-status completed">COMPLETED</span>
+                    </div>
+                    <div class="meeting-details">
+                        <div class="detail-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>Sep 28, 2:00 PM</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-clock"></i>
+                            <span>Duration: 50 minutes</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-users"></i>
+                            <span>8 participants</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-tag"></i>
+                            <span>Issue ID: #LE004</span>
+                        </div>
+                    </div>
+                    <div class="meeting-description">
+                        <p>Successfully resolved computer lab equipment issues. New systems will be installed by Oct 15.</p>
+                    </div>
+                    <div class="meeting-actions">
+                        <button class="recording-btn">
+                            <i class="fas fa-play"></i>
+                            View Recording
+                        </button>
+                        <button class="summary-btn">
+                            <i class="fas fa-file-alt"></i>
+                            Meeting Summary
+                        </button>
+                    </div>
+                </div>
+
+                <div class="meeting-card completed">
+                    <div class="meeting-header">
+                        <h3>Student Feedback Session</h3>
+                        <span class="meeting-status completed">COMPLETED</span>
+                    </div>
+                    <div class="meeting-details">
+                        <div class="detail-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>Sep 25, 4:00 PM</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-clock"></i>
+                            <span>Duration: 75 minutes</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-users"></i>
+                            <span>15 participants</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-tag"></i>
+                            <span>General Session</span>
+                        </div>
+                    </div>
+                    <div class="meeting-description">
+                        <p>Monthly student feedback session covering multiple campus issues and improvement suggestions.</p>
+                    </div>
+                    <div class="meeting-actions">
+                        <button class="recording-btn">
+                            <i class="fas fa-play"></i>
+                            View Recording
+                        </button>
+                        <button class="summary-btn">
+                            <i class="fas fa-file-alt"></i>
+                            Meeting Summary
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Meeting Guidelines -->
+        <div class="guidelines-section">
+            <h2><i class="fas fa-info-circle"></i> Meeting Guidelines</h2>
+            <div class="guidelines-grid">
+                <div class="guideline-card">
+                    <i class="fas fa-user-check"></i>
+                    <h3>Who Can Join</h3>
+                    <p>All registered students can join public meetings. Some meetings may be restricted to specific departments or year groups.</p>
+                </div>
+                <div class="guideline-card">
+                    <i class="fas fa-microphone"></i>
+                    <h3>Meeting Etiquette</h3>
+                    <p>Keep your microphone muted when not speaking. Use the raise hand feature to ask questions during discussions.</p>
+                </div>
+                <div class="guideline-card">
+                    <i class="fas fa-shield-alt"></i>
+                    <h3>Privacy & Security</h3>
+                    <p>All meetings are secure and recorded for reference. Personal information shared during meetings is kept confidential.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/meet.js"></script>
+</body>
+</html>

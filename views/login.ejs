@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pulse Student - Login</title>
+    <link rel="stylesheet" href="/css/auth.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-left">
+            <div class="logo">
+                <i class="fas fa-heartbeat"></i>
+                <span>Pulse Student</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/events">Events</a></li>
+                <li><a href="/resources">Resources</a></li>
+                <li><a href="/meet">Meet</a></li>
+            </ul>
+        </div>
+        <div class="navbar-right">
+            <button class="theme-toggle" onclick="toggleTheme()">
+                <i class="fas fa-moon"></i>
+            </button>
+            <% if (isAuthenticated && user) { %>
+                <!-- Authenticated User Menu -->
+                <div class="user-menu">
+                    <% if (user.role === 'admin') { %>
+                        <a href="/admin/dashboard" class="nav-btn admin-panel-btn" title="Admin Panel">
+                            <i class="fas fa-tachometer-alt"></i>
+                            Admin Panel
+                        </a>
+                    <% } %>
+                    <span class="user-info">
+                        <i class="fas fa-user-circle"></i>
+                        <%= user.name %>
+                    </span>
+                    <button class="nav-btn logout-btn" onclick="handleLogout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </button>
+                </div>
+            <% } else { %>
+                <!-- Guest User Menu -->
+                <a href="/login" class="nav-btn active">Login</a>
+                <a href="/register" class="nav-btn">Register</a>
+                <a href="/admin-login" class="nav-btn admin-btn">Admin Login</a>
+            <% } %>
+            <a href="/about" class="nav-btn">About Us</a>
+        </div>
+    </nav>
+
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1><i class="fas fa-sign-in-alt"></i> Student Login</h1>
+                <p>Welcome back! Sign in to your account</p>
+            </div>
+            
+            <% if (typeof error !== 'undefined' && error) { %>
+            <div class="alert alert-error">
+                <i class="fas fa-exclamation-circle"></i>
+                <%= error %>
+            </div>
+            <% } %>
+            
+            <form class="auth-form" id="loginForm">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" name="email" placeholder="Enter your email" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                        <button type="button" class="toggle-password" onclick="togglePasswordVisibility('password')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="form-options">
+                    <label class="checkbox-wrapper">
+                        <input type="checkbox" id="remember" name="remember">
+                        <span class="checkmark"></span>
+                        Remember me
+                    </label>
+                    <a href="/forgot-password" class="forgot-link">Forgot Password?</a>
+                </div>
+                
+                <button type="submit" class="auth-btn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Sign In
+                </button>
+            </form>
+            
+            <div class="auth-footer">
+                <p>Don't have an account? <a href="/register" class="switch-link">Sign up here</a></p>
+                <p class="admin-link">Are you an admin? <a href="/admin-login">Admin Login</a></p>
+            </div>
+            
+            <!-- Demo Credentials -->
+            <div class="demo-section">
+                <h3>Demo Credentials</h3>
+                <div class="demo-credentials">
+                    <p><strong>Email:</strong> student@college.edu</p>
+                    <p><strong>Password:</strong> student123</p>
+                    <button type="button" class="fill-demo-btn" onclick="fillDemoCredentials()">
+                        <i class="fas fa-magic"></i>
+                        Fill Demo Credentials
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!-- Footer -->
+<footer style="background: #2c3e50; color: white; padding: 40px 0; margin-top: 50px;">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 0 20px; text-align: center;">
+        <div style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 20px;">
+            <i class="fas fa-heartbeat" style="font-size: 2rem; color: #e74c3c;"></i>
+            <h3 style="margin: 0; font-size: 1.5rem;">Pulse Student</h3>
+        </div>
+        <p style="margin: 10px 0; opacity: 0.8;">Connecting students, sharing knowledge, building future.</p>
+        <div style="display: flex; justify-content: center; gap: 20px; margin: 20px 0;">
+            <a href="/" style="color: white; text-decoration: none; opacity: 0.8; transition: opacity 0.3s;">Home</a>
+            <a href="/events" style="color: white; text-decoration: none; opacity: 0.8; transition: opacity 0.3s;">Events</a>
+            <a href="/resources" style="color: white; text-decoration: none; opacity: 0.8; transition: opacity 0.3s;">Resources</a>
+            <a href="/about" style="color: white; text-decoration: none; opacity: 0.8; transition: opacity 0.3s;">About</a>
+        </div>
+        <hr style="border: 1px solid #34495e; margin: 20px 0;">
+        <p style="margin: 0; opacity: 0.6; font-size: 0.9rem;">&copy; 2025 Pulse Student. Made with <i class="fas fa-heart" style="color: #e74c3c;"></i> for students.</p>
+    </div>
+</footer>
+
+<script>
+function toggleUserMenu() {
+    const dropdown = document.getElementById('userDropdown');
+    dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', function(event) {
+    const userMenu = document.querySelector('.user-menu');
+    const dropdown = document.getElementById('userDropdown');
+    if (dropdown && !userMenu.contains(event.target)) {
+        dropdown.style.display = 'none';
+    }
+});
+</script>

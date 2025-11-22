@@ -1,0 +1,37 @@
+<!-- Navbar -->
+<nav class="navbar">
+    <div class="navbar-left">
+        <div class="logo">
+            <i class="fas fa-heartbeat"></i>
+            <span>Pulse Student</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/events">Events</a></li>
+            <li><a href="/resources" class="active">Resources</a></li>
+            <li><a href="/meet">Meet</a></li>
+            <li><a href="/about">About</a></li>
+        </ul>
+    </div>
+    <div class="navbar-right">
+        <% if (isAuthenticated) { %>
+            <div class="user-menu">
+                <button class="user-btn" onclick="toggleUserMenu()">
+                    <i class="fas fa-user-circle"></i>
+                    <%= user.name %>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="user-dropdown" id="userDropdown">
+                    <a href="/profile"><i class="fas fa-user"></i> Profile</a>
+                    <a href="/notifications"><i class="fas fa-bell"></i> Notifications</a>
+                    <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                </div>
+            </div>
+        <% } else { %>
+            <div class="auth-buttons">
+                <a href="/login" class="login-btn">Login</a>
+                <a href="/register" class="register-btn">Register</a>
+            </div>
+        <% } %>
+    </div>
+</nav>

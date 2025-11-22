@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pulse Student - Events</title>
+    <link rel="stylesheet" href="/css/events.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-left">
+            <div class="logo">
+                <i class="fas fa-heartbeat"></i>
+                <span>Pulse Student</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/events" class="active">Events</a></li>
+                <li><a href="/resources">Resources</a></li>
+                <li><a href="/meet">Meet</a></li>
+                <% if (isAuthenticated) { %>
+                <li><a href="/profile">Profile</a></li>
+                <% } %>
+            </ul>
+        </div>
+        <div class="navbar-right">
+            <button class="theme-toggle" onclick="toggleTheme()">
+                <i class="fas fa-moon"></i>
+            </button>
+            <% if (isAuthenticated && user) { %>
+                <!-- Authenticated User Menu -->
+                <div class="user-menu">
+                    <% if (user.role === 'admin') { %>
+                        <a href="/admin/dashboard" class="nav-btn admin-panel-btn" title="Admin Panel">
+                            <i class="fas fa-tachometer-alt"></i>
+                            Admin Panel
+                        </a>
+                    <% } %>
+                    <span class="user-info">
+                        <i class="fas fa-user-circle"></i>
+                        <%= user.name %>
+                    </span>
+                    <button class="nav-btn logout-btn" onclick="handleLogout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </button>
+                </div>
+            <% } else { %>
+                <!-- Guest User Menu -->
+                <a href="/login" class="nav-btn">Login</a>
+                <a href="/register" class="nav-btn">Register</a>
+                <a href="/admin-login" class="nav-btn admin-btn">Admin Login</a>
+            <% } %>
+            <a href="/about" class="nav-btn">About Us</a>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="page-header">
+            <h1><i class="fas fa-calendar-alt"></i> Campus Events</h1>
+            <p>Stay updated with all the latest events, workshops, and important announcements</p>
+        </div>
+
+        <!-- Three Column Layout -->
+        <div class="events-layout">
+            <!-- Left Sidebar -->
+            <div class="events-sidebar left-sidebar">
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-filter"></i> Filter Events</h3>
+                    <div class="filter-options">
+                        <button class="filter-btn active" onclick="filterEvents('all')">
+                            <i class="fas fa-th"></i> All Events
+                        </button>
+                        <button class="filter-btn" onclick="filterEvents('workshop')">
+                            <i class="fas fa-code"></i> Workshops
+                        </button>
+                        <button class="filter-btn" onclick="filterEvents('seminar')">
+                            <i class="fas fa-chalkboard-teacher"></i> Seminars
+                        </button>
+                        <button class="filter-btn" onclick="filterEvents('cultural')">
+                            <i class="fas fa-music"></i> Cultural
+                        </button>
+                        <button class="filter-btn" onclick="filterEvents('sports')">
+                            <i class="fas fa-futbol"></i> Sports
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-calendar-check"></i> Quick Stats</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <i class="fas fa-calendar-plus"></i>
+                            <span>Total Events</span>
+                            <strong><%= events ? events.length : 0 %></strong>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-clock"></i>
+                            <span>Upcoming</span>
+                            <strong><%= events ? events.filter(e => new Date(e.start_date) >= new Date()).length : 0 %></strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Events Grid -->
+            <div class="events-grid" id="eventsGrid">
+            <% if (events && events.length > 0) { %>
+                <% events.forEach(event => { %>
+                    <div class="event-card <%= event.type || 'general' %>" data-event-id="<%= event.id %>">
+                        <div class="event-image-container">
+                            <% if (event.image_url) { %>
+                                <img src="<%= event.image_url %>" alt="<%= event.title %>" class="event-image">
+                                <div class="event-overlay">
+                                    <span class="event-type-badge <%= event.type || 'general' %>">
+                                        <%
+                                            let iconClass = 'fas fa-calendar';
+                                            let typeName = 'Event';
+                                            switch(event.type) {
+                                                case 'workshop': iconClass = 'fas fa-code'; typeName = 'Workshop'; break;
+                                                case 'seminar': iconClass = 'fas fa-chalkboard-teacher'; typeName = 'Seminar'; break;
+                                                case 'cultural': iconClass = 'fas fa-music'; typeName = 'Cultural'; break;
+                                                case 'sports': iconClass = 'fas fa-futbol'; typeName = 'Sports'; break;
+                                                case 'deadline': iconClass = 'fas fa-exclamation-triangle'; typeName = 'Deadline'; break;
+                                                case 'announcement': iconClass = 'fas fa-bullhorn'; typeName = 'Announcement'; break;
+                                                case 'academic': iconClass = 'fas fa-graduation-cap'; typeName = 'Academic'; break;
+                                                case 'technical': iconClass = 'fas fa-laptop-code'; typeName = 'Technical'; break;
+                                                default: iconClass = 'fas fa-calendar'; typeName = 'Event';
+                                            }
+                                        %>
+                                        <i class="<%= iconClass %>"></i>
+                                        <%= typeName %>
+                                    </span>
+                                </div>
+                            <% } else { %>
+                                <div class="event-placeholder">
+                                    <%
+                                        let iconClass = 'fas fa-calendar';
+                                        let typeName = 'Event';
+                                        switch(event.type) {
+                                            case 'workshop': iconClass = 'fas fa-code'; typeName = 'Workshop'; break;
+                                            case 'seminar': iconClass = 'fas fa-chalkboard-teacher'; typeName = 'Seminar'; break;
+                                            case 'cultural': iconClass = 'fas fa-music'; typeName = 'Cultural'; break;
+                                            case 'sports': iconClass = 'fas fa-futbol'; typeName = 'Sports'; break;
+                                            case 'deadline': iconClass = 'fas fa-exclamation-triangle'; typeName = 'Deadline'; break;
+                                            case 'announcement': iconClass = 'fas fa-bullhorn'; typeName = 'Announcement'; break;
+                                            case 'academic': iconClass = 'fas fa-graduation-cap'; typeName = 'Academic'; break;
+                                            case 'technical': iconClass = 'fas fa-laptop-code'; typeName = 'Technical'; break;
+                                            default: iconClass = 'fas fa-calendar'; typeName = 'Event';
+                                        }
+                                    %>
+                                    <i class="<%= iconClass %>"></i>
+                                    <span><%= typeName %></span>
+                                </div>
+                            <% } %>
+                        </div>
+                        <div class="event-content">
+                            <div class="event-header">
+                                <h3><%= event.title %></h3>
+                                <div class="event-meta">
+                                    <span class="event-status <%= event.status || 'upcoming' %>">
+                                        <%= event.status ? event.status.charAt(0).toUpperCase() + event.status.slice(1) : 'Upcoming' %>
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <p class="event-description"><%= event.description %></p>
+                            
+                            <div class="event-details">
+                                <div class="detail-item">
+                                    <i class="fas fa-calendar"></i>
+                                    <span>
+                                        <% if (event.start_date && event.end_date && event.start_date !== event.end_date) { %>
+                                            <%= new Date(event.start_date).toLocaleDateString('en-US', { 
+                                                year: 'numeric', 
+                                                month: 'short', 
+                                                day: 'numeric' 
+                                            }) %> - 
+                                            <%= new Date(event.end_date).toLocaleDateString('en-US', { 
+                                                year: 'numeric', 
+                                                month: 'short', 
+                                                day: 'numeric' 
+                                            }) %>
+                                        <% } else if (event.start_date) { %>
+                                            <%= new Date(event.start_date).toLocaleDateString('en-US', { 
+                                                year: 'numeric', 
+                                                month: 'short', 
+                                                day: 'numeric' 
+                                            }) %>
+                                        <% } else { %>
+                                            Date TBD
+                                        <% } %>
+                                    </span>
+                                </div>
+                                
+                                <% if (event.location) { %>
+                                <div class="detail-item">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span><%= event.location %></span>
+                                </div>
+                                <% } %>
+                                
+                                <% if (event.start_time || event.end_time) { %>
+                                <div class="detail-item">
+                                    <i class="fas fa-clock"></i>
+                                    <span>
+                                        <% if (event.start_time && event.end_time) { %>
+                                            <%= event.start_time %> - <%= event.end_time %>
+                                        <% } else if (event.start_time) { %>
+                                            <%= event.start_time %>
+                                        <% } else { %>
+                                            Time TBD
+                                        <% } %>
+                                    </span>
+                                </div>
+                                <% } %>
+                                
+                                <% if (event.target_audience) { %>
+                                <div class="detail-item">
+                                    <i class="fas fa-users"></i>
+                                    <span><%= event.target_audience %></span>
+                                </div>
+                                <% } %>
+                                
+                                <% if (event.priority && event.priority !== 'medium') { %>
+                                <div class="detail-item priority-<%= event.priority %>">
+                                    <i class="fas fa-flag"></i>
+                                    <span><%= event.priority.charAt(0).toUpperCase() + event.priority.slice(1) %> Priority</span>
+                                </div>
+                                <% } %>
+                                
+                                <% if (event.status && event.status !== 'upcoming') { %>
+                                <div class="detail-item status-<%= event.status %>">
+                                    <i class="fas fa-info-circle"></i>
+                                    <span><%= event.status.charAt(0).toUpperCase() + event.status.slice(1) %></span>
+                                </div>
+                                <% } %>
+                            </div>
+                            
+                            <div class="event-footer">
+                                <span class="posted-by">
+                                    Posted by <%= event.admin_name || 'Admin' %> • <%= event.timeAgo || 'Recently' %>
+                                </span>
+                                <% if (isAuthenticated && user && user.role === 'admin') { %>
+                                <div class="event-actions">
+                                    <button class="action-btn edit-btn" onclick="editEvent(<%= event.id %>)" title="Edit Event">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="action-btn delete-btn" onclick="deleteEvent(<%= event.id %>)" title="Delete Event">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                <% }) %>
+            <% } else { %>
+                <!-- No Events State -->
+                <div class="no-events-state">
+                    <div class="no-events-icon">
+                        <i class="fas fa-calendar-times"></i>
+                    </div>
+                    <h3>No Events Posted Yet</h3>
+                    <p>There are currently no events to display. 
+                        <% if (isAuthenticated && user && user.role === 'admin') { %>
+                            Start by creating your first event!
+                        <% } else { %>
+                            Check back later for upcoming events and announcements.
+                        <% } %>
+                    </p>
+                    <% if (isAuthenticated && user && user.role === 'admin') { %>
+                        <button class="primary-btn" onclick="showCreateEventModal()">
+                            <i class="fas fa-plus"></i>
+                            Create First Event
+                        </button>
+                    <% } %>
+                </div>
+            <% } %>
+            </div>
+
+            <!-- Right Sidebar -->
+            <div class="events-sidebar right-sidebar">
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-calendar-week"></i> Upcoming Events</h3>
+                    <div class="week-events">
+                        <% if (events && events.length > 0) { %>
+                            <% 
+                                const upcoming = events.filter(event => {
+                                    const eventDate = new Date(event.start_date);
+                                    const today = new Date();
+                                    return eventDate >= today;
+                                }).slice(0, 4);
+                            %>
+                            <% if (upcoming.length > 0) { %>
+                                <% upcoming.forEach(event => { %>
+                                    <div class="mini-event">
+                                        <div class="mini-event-date">
+                                            <%= new Date(event.start_date).getDate() %>
+                                            <small><%= new Date(event.start_date).toLocaleDateString('en-US', {month: 'short'}) %></small>
+                                        </div>
+                                        <div class="mini-event-info">
+                                            <strong><%= event.title.length > 25 ? event.title.substring(0, 25) + '...' : event.title %></strong>
+                                            <small><%= event.type %></small>
+                                            <% if (event.location) { %>
+                                                <div class="mini-location">
+                                                    <i class="fas fa-map-marker-alt"></i>
+                                                    <%= event.location.length > 20 ? event.location.substring(0, 20) + '...' : event.location %>
+                                                </div>
+                                            <% } %>
+                                        </div>
+                                    </div>
+                                <% }) %>
+                            <% } else { %>
+                                <p class="no-upcoming">No upcoming events</p>
+                            <% } %>
+                        <% } else { %>
+                            <p class="no-upcoming">No events scheduled</p>
+                        <% } %>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-chart-bar"></i> Event Analytics</h3>
+                    <div class="analytics-grid">
+                        <% 
+                            const totalEvents = events ? events.length : 0;
+                            const upcomingCount = events ? events.filter(e => new Date(e.start_date) >= new Date()).length : 0;
+                            const pastCount = totalEvents - upcomingCount;
+                            const workshopCount = events ? events.filter(e => e.type === 'workshop').length : 0;
+                            const seminarCount = events ? events.filter(e => e.type === 'seminar').length : 0;
+                        %>
+                        <div class="analytics-item">
+                            <div class="analytics-icon">
+                                <i class="fas fa-calendar-check" style="color: #10b981;"></i>
+                            </div>
+                            <div class="analytics-info">
+                                <strong><%= totalEvents %></strong>
+                                <span>Total Events</span>
+                            </div>
+                        </div>
+                        <div class="analytics-item">
+                            <div class="analytics-icon">
+                                <i class="fas fa-clock" style="color: #3b82f6;"></i>
+                            </div>
+                            <div class="analytics-info">
+                                <strong><%= upcomingCount %></strong>
+                                <span>Upcoming</span>
+                            </div>
+                        </div>
+                        <div class="analytics-item">
+                            <div class="analytics-icon">
+                                <i class="fas fa-history" style="color: #6b7280;"></i>
+                            </div>
+                            <div class="analytics-info">
+                                <strong><%= pastCount %></strong>
+                                <span>Past Events</span>
+                            </div>
+                        </div>
+                        <div class="analytics-item">
+                            <div class="analytics-icon">
+                                <i class="fas fa-code" style="color: #8b5cf6;"></i>
+                            </div>
+                            <div class="analytics-info">
+                                <strong><%= workshopCount %></strong>
+                                <span>Workshops</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-bullhorn"></i> Quick Actions</h3>
+                    <div class="quick-actions">
+                        <% if (isAuthenticated && user && user.role === 'admin') { %>
+                            <button class="quick-action-btn primary" onclick="showCreateEventModal()">
+                                <i class="fas fa-plus-circle"></i>
+                                <span>Create New Event</span>
+                            </button>
+                        <% } %>
+                        <button class="quick-action-btn" onclick="window.print()">
+                            <i class="fas fa-print"></i>
+                            <span>Print Events List</span>
+                        </button>
+                        <button class="quick-action-btn" onclick="shareEvents()">
+                            <i class="fas fa-share-alt"></i>
+                            <span>Share Events Page</span>
+                        </button>
+                        <button class="quick-action-btn" onclick="exportEvents()">
+                            <i class="fas fa-calendar-download"></i>
+                            <span>Export Calendar</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-info-circle"></i> Event Tips</h3>
+                    <div class="tips-section">
+                        <div class="tip-item">
+                            <i class="fas fa-lightbulb"></i>
+                            <span>Click on any event card to view more details</span>
+                        </div>
+                        <div class="tip-item">
+                            <i class="fas fa-filter"></i>
+                            <span>Use filters to find specific event types</span>
+                        </div>
+                        <% if (isAuthenticated && user && user.role === 'admin') { %>
+                        <div class="tip-item">
+                            <i class="fas fa-edit"></i>
+                            <span>Double-click to edit events quickly</span>
+                        </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Plus Button (Admin Only) -->
+    <% if (isAuthenticated && user && user.role === 'admin') { %>
+        <button class="floating-btn admin-create-btn" onclick="showCreateEventModal()" title="Create New Event">
+            <i class="fas fa-plus"></i>
+        </button>
+    <% } else if (isAuthenticated) { %>
+        <!-- Info button for non-admin users -->
+        <button class="floating-btn info-btn" onclick="showAdminInfoModal()" title="Event Creation Info">
+            <i class="fas fa-info"></i>
+        </button>
+    <% } %>
+
+    <!-- Admin Info Modal (for non-admin users) -->
+    <div id="adminInfoModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-info-circle"></i> Event Creation</h2>
+                <span class="close" onclick="closeAdminInfoModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="info-content">
+                    <i class="fas fa-shield-alt info-icon"></i>
+                    <h3>Admin Access Required</h3>
+                    <p>Only administrators can create and manage events on this platform.</p>
+                    <p>If you need to post an event, please contact your system administrator or campus management.</p>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" onclick="closeAdminInfoModal()" class="btn-primary">
+                        <i class="fas fa-check"></i> Understood
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Simple Event Creation Modal -->
+    <div id="eventModal" class="modal">
+        <div class="modal-overlay"></div>
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3><i class="fas fa-calendar-plus"></i> Create New Event</h3>
+                <button class="close-modal" onclick="closeEventModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="newEventForm" method="POST" action="/create-event" enctype="multipart/form-data">
+                
+                <div class="form-group">
+                    <label for="eventTitle">Event Title</label>
+                    <input type="text" id="eventTitle" name="title" required placeholder="Enter event title...">
+                </div>
+                
+                <div class="form-group">
+                    <label for="eventType">Event Type</label>
+                    <select id="eventType" name="type" required>
+                        <option value="">Select event type</option>
+                        <option value="workshop">🎓 Workshop</option>
+                        <option value="seminar">📊 Seminar</option>
+                        <option value="cultural">🎭 Cultural</option>
+                        <option value="sports">⚽ Sports</option>
+                        <option value="tech">💻 Tech</option>
+                        <option value="academic">📚 Academic</option>
+                        <option value="social">🤝 Social</option>
+                        <option value="other">📌 Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="eventDescription">Description</label>
+                    <textarea id="eventDescription" name="description" required placeholder="Describe your event..." rows="4"></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="startDate">Start Date</label>
+                        <input type="date" id="startDate" name="start_date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="startTime">Start Time</label>
+                        <input type="time" id="startTime" name="start_time">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="endDate">End Date (Optional)</label>
+                        <input type="date" id="endDate" name="end_date">
+                    </div>
+                    <div class="form-group">
+                        <label for="endTime">End Time (Optional)</label>
+                        <input type="time" id="endTime" name="end_time">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="eventLocation">Location</label>
+                    <input type="text" id="eventLocation" name="location" placeholder="Enter venue or location...">
+                </div>
+                
+                <div class="form-group">
+                    <label for="eventImage">Event Image (Optional)</label>
+                    <input type="file" id="eventImage" name="eventImage" accept="image/*" class="file-input">
+                    <div class="file-info">
+                        <i class="fas fa-image"></i>
+                        <span>Choose an image for your event (max 5MB)</span>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeEventModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-calendar-plus"></i>
+                        Create Event
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/events.js"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!-- Modern Admin Sidebar -->
+<div class="admin-sidebar">
+    <div class="admin-logo">
+        <i class="fas fa-graduation-cap"></i>
+        <span>Pulse Admin</span>
+    </div>
+    
+    <nav class="admin-nav">
+        <a href="/admin/dashboard" class="nav-item <%= page === 'admin-dashboard' ? 'active' : '' %>">
+            <i class="fas fa-tachometer-alt"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="/admin/users" class="nav-item <%= page === 'admin-users' ? 'active' : '' %>">
+            <i class="fas fa-users"></i>
+            <span>Users</span>
+        </a>
+        <a href="/admin/posts" class="nav-item <%= page === 'admin-posts' ? 'active' : '' %>">
+            <i class="fas fa-file-alt"></i>
+            <span>All Posts</span>
+        </a>
+        <a href="/admin/flagged-posts" class="nav-item <%= page === 'admin-flagged-posts' ? 'active' : '' %>">
+            <i class="fas fa-flag"></i>
+            <span>Flagged Posts</span>
+            <% if (typeof flaggedCount !== 'undefined' && flaggedCount > 0) { %>
+                <span class="badge"><%= flaggedCount %></span>
+            <% } %>
+        </a>
+        <a href="/" class="nav-item">
+            <i class="fas fa-home"></i>
+            <span>Back to Site</span>
+        </a>
+    </nav>
+    
+    <div class="admin-user">
+        <div class="user-info">
+            <i class="fas fa-user-shield"></i>
+            <div>
+                <strong><%= user.name %></strong>
+                <small>Administrator</small>
+            </div>
+        </div>
+        <a href="/logout" class="logout-btn" title="Logout">
+            <i class="fas fa-sign-out-alt"></i>
+        </a>
+    </div>
+</div>
+
+<!-- Main Content Area -->
+<div class="admin-main">
+    <!-- Top Header - Fixed -->
+    <div class="admin-topbar fixed-topbar">
+        <h1 class="page-title">
+            <% if (page === 'admin-dashboard') { %>
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            <% } else if (page === 'admin-users') { %>
+                <i class="fas fa-users"></i> User Management
+            <% } else if (page === 'admin-posts') { %>
+                <i class="fas fa-file-alt"></i> Post Management
+            <% } else if (page === 'admin-flagged-posts') { %>
+                <i class="fas fa-flag"></i> Flagged Posts
+            <% } else { %>
+                <i class="fas fa-cog"></i> Admin Panel
+            <% } %>
+        </h1>
+        <div class="topbar-actions">
+            <button class="btn-icon theme-toggle-admin" onclick="toggleAdminTheme()" title="Toggle Theme">
+                <i id="theme-toggle-icon" class="fas fa-sun"></i>
+            </button>
+            <button class="btn-icon" title="Notifications">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge">3</span>
+            </button>
+            <button class="btn-icon" title="Settings">
+                <i class="fas fa-cog"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <% if (typeof success !== 'undefined' && success) { %>
+        <div class="notification success">
+            <i class="fas fa-check-circle"></i>
+            <%= success %>
+            <button class="close-notification" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    <% } %>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+        <div class="notification error">
+            <i class="fas fa-exclamation-circle"></i>
+            <%= error %>
+            <button class="close-notification" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    <% } %>

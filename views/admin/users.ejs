@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/admin-modern.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Include Modern Admin Header -->
+    <% userCount = users.length; %>
+    <%- include('../partials/admin-header-new') %>
+
+    <!-- Main Content Wrapper -->
+    <div class="dashboard-container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="header-content">
+                <div class="header-info">
+                    <h1 class="page-main-title">
+                        <i class="fas fa-users"></i>
+                        User Management
+                    </h1>
+                    <p class="page-description">Manage and monitor all registered students and admins</p>
+                </div>
+                <div class="header-actions">
+                    <button class="action-button secondary" onclick="refreshPage()">
+                        <i class="fas fa-refresh"></i>
+                        <span>Refresh</span>
+                    </button>
+                    <button class="action-button primary" onclick="exportUsers()">
+                        <i class="fas fa-download"></i>
+                        <span>Export Users</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Overview -->
+        <div class="stats-overview">
+            <div class="overview-stat success">
+                <div class="stat-badge success">
+                    <i class="fas fa-users"></i>
+                    <span>Total</span>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number"><%= users.length %></h3>
+                    <p class="stat-label">Total Users</p>
+                    <div class="stat-progress">
+                        <div class="progress-bar success" style="width: 85%;"></div>
+                    </div>
+                </div>
+                <a href="#" class="stat-action">
+                    <span>View All</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="overview-stat info">
+                <div class="stat-badge info">
+                    <i class="fas fa-user-graduate"></i>
+                    <span>Students</span>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number"><%= users.filter(u => u.role === 'student').length %></h3>
+                    <p class="stat-label">Student Accounts</p>
+                    <div class="stat-progress">
+                        <div class="progress-bar info" style="width: 70%;"></div>
+                    </div>
+                </div>
+                <a href="#" class="stat-action">
+                    <span>Details</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="overview-stat warning">
+                <div class="stat-badge warning">
+                    <i class="fas fa-user-shield"></i>
+                    <span>Admins</span>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number"><%= users.filter(u => u.role === 'admin').length %></h3>
+                    <p class="stat-label">Admin Accounts</p>
+                    <div class="stat-progress">
+                        <div class="progress-bar warning" style="width: 25%;"></div>
+                    </div>
+                </div>
+                <a href="#" class="stat-action">
+                    <span>Manage</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="overview-stat primary">
+                <div class="stat-badge primary">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Activity</span>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number"><%= Math.round(users.reduce((sum, u) => sum + (u.post_count || 0), 0) / users.length) || 0 %></h3>
+                    <p class="stat-label">Avg Posts</p>
+                    <div class="stat-progress">
+                        <div class="progress-bar primary" style="width: 60%;"></div>
+                    </div>
+                </div>
+                <a href="#" class="stat-action">
+                    <span>Analytics</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Enhanced Users Management Section -->
+        <div class="dashboard-section">
+            <!-- Modern User Directory Header -->
+            <div class="enhanced-section-header">
+                <div class="section-title-area">
+                    <div class="section-icon-wrapper">
+                        <i class="fas fa-users-cog"></i>
+                    </div>
+                    <div class="section-title-content">
+                        <h2 class="enhanced-section-title">User Directory</h2>
+                        <p class="section-subtitle">Search, filter and manage all user accounts</p>
+                    </div>
+                </div>
+                <div class="section-quick-stats">
+                    <div class="quick-stat-item">
+                        <span class="quick-stat-number"><%= users.length %></span>
+                        <span class="quick-stat-label">Total Users</span>
+                    </div>
+                    <div class="quick-stat-divider"></div>
+                    <div class="quick-stat-item">
+                        <span class="quick-stat-number"><%= users.filter(u => u.role === 'student').length %></span>
+                        <span class="quick-stat-label">Students</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced User Filters -->
+            <div class="modern-user-filters">
+                <!-- Advanced Search Bar -->
+                <div class="enhanced-user-search-container">
+                    <div class="user-search-wrapper">
+                        <div class="search-icon">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <input type="text" 
+                               id="userSearch" 
+                               class="enhanced-user-search" 
+                               placeholder="Search users by name, email, or branch..." 
+                               autocomplete="off">
+                        <div class="search-actions">
+                            <button class="search-clear-btn" onclick="clearUserSearch()" title="Clear search">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="search-suggestions" id="searchSuggestions" style="display: none;">
+                            <!-- Dynamic search suggestions will appear here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Controls Row -->
+                <div class="user-filter-controls">
+                    <!-- Branch Filter -->
+                    <div class="user-filter-group">
+                        <label class="filter-label">
+                            <i class="fas fa-graduation-cap"></i>
+                            Branch
+                        </label>
+                        <div class="custom-select-wrapper">
+                            <select id="branchFilter" class="custom-select">
+                                <option value="">🎓 All Branches</option>
+                                <option value="Computer Science">💻 Computer Science</option>
+                                <option value="Electronics">🔌 Electronics</option>
+                                <option value="Mechanical">⚙️ Mechanical</option>
+                                <option value="Civil">🏗️ Civil</option>
+                                <option value="Electrical">⚡ Electrical</option>
+                                <option value="Information Technology">🖥️ Information Technology</option>
+                                <option value="Biomedical">🩺 Biomedical</option>
+                                <option value="Chemical">🧪 Chemical</option>
+                            </select>
+                            <div class="select-arrow">
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Role Filter -->
+                    <div class="user-filter-group">
+                        <label class="filter-label">
+                            <i class="fas fa-user-tag"></i>
+                            Role
+                        </label>
+                        <div class="custom-select-wrapper">
+                            <select id="roleFilter" class="custom-select">
+                                <option value="">👥 All Roles</option>
+                                <option value="student">🎓 Students</option>
+                                <option value="admin">🛡️ Administrators</option>
+                            </select>
+                            <div class="select-arrow">
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Year Filter -->
+                    <div class="user-filter-group">
+                        <label class="filter-label">
+                            <i class="fas fa-calendar-alt"></i>
+                            Year
+                        </label>
+                        <div class="custom-select-wrapper">
+                            <select id="yearFilter" class="custom-select">
+                                <option value="">📅 All Years</option>
+                                <option value="1">1️⃣ First Year</option>
+                                <option value="2">2️⃣ Second Year</option>
+                                <option value="3">3️⃣ Third Year</option>
+                                <option value="4">4️⃣ Fourth Year</option>
+                                <option value="5">🎓 Graduate</option>
+                            </select>
+                            <div class="select-arrow">
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sort Options -->
+                    <div class="user-filter-group">
+                        <label class="filter-label">
+                            <i class="fas fa-sort"></i>
+                            Sort By
+                        </label>
+                        <div class="custom-select-wrapper">
+                            <select id="sortFilter" class="custom-select">
+                                <option value="name">🔤 Name (A-Z)</option>
+                                <option value="name-desc">🔤 Name (Z-A)</option>
+                                <option value="date-new">📅 Newest First</option>
+                                <option value="date-old">📅 Oldest First</option>
+                                <option value="posts">📝 Most Posts</option>
+                                <option value="branch">🎓 By Branch</option>
+                            </select>
+                            <div class="select-arrow">
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Clear Filters & Actions -->
+                    <div class="filter-actions-group">
+                        <button class="clear-user-filters-btn" onclick="clearAllUserFilters()" title="Clear all active filters">
+                            <i class="fas fa-filter-circle-xmark"></i>
+                            <span>Clear All</span>
+                        </button>
+                        <button class="export-filtered-btn" onclick="exportFilteredUsers()" title="Export filtered users">
+                            <i class="fas fa-download"></i>
+                            <span>Export</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Enhanced User Type Tabs -->
+                <div class="enhanced-user-tabs">
+                    <button class="enhanced-user-tab active" data-filter="all" onclick="setUserFilter('all')">
+                        <div class="tab-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="tab-content">
+                            <span class="tab-label">All Users</span>
+                            <span class="tab-count"><%= users.length %></span>
+                        </div>
+                    </button>
+
+                    <button class="enhanced-user-tab students" data-filter="students" onclick="setUserFilter('students')">
+                        <div class="tab-icon">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <div class="tab-content">
+                            <span class="tab-label">Students</span>
+                            <span class="tab-count student-count"><%= users.filter(u => u.role === 'student').length %></span>
+                        </div>
+                        <div class="tab-indicator student"></div>
+                    </button>
+
+                    <button class="enhanced-user-tab admins" data-filter="admins" onclick="setUserFilter('admins')">
+                        <div class="tab-icon">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        <div class="tab-content">
+                            <span class="tab-label">Administrators</span>
+                            <span class="tab-count admin-count"><%= users.filter(u => u.role === 'admin').length %></span>
+                        </div>
+                        <div class="tab-indicator admin"></div>
+                    </button>
+
+                    <button class="enhanced-user-tab recent" data-filter="recent" onclick="setUserFilter('recent')">
+                        <div class="tab-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="tab-content">
+                            <span class="tab-label">Recent</span>
+                            <span class="tab-count recent-count">
+                                <%= users.filter(u => {
+                                    const joinDate = new Date(u.created_at);
+                                    const daysDiff = (new Date() - joinDate) / (1000 * 60 * 60 * 24);
+                                    return daysDiff <= 7;
+                                }).length %>
+                            </span>
+                        </div>
+                        <div class="tab-indicator recent"></div>
+                    </button>
+                </div>
+
+                <!-- Active Filters Display -->
+                <div class="active-user-filters" id="activeUserFilters" style="display: none;">
+                    <div class="active-filters-label">
+                        <i class="fas fa-filter"></i>
+                        Active Filters:
+                    </div>
+                    <div class="active-filters-list" id="activeUserFiltersList">
+                        <!-- Active filters will be dynamically added here -->
+                    </div>
+                </div>
+
+                <!-- Results Summary -->
+                <div class="user-results-summary">
+                    <div class="results-info">
+                        <span class="results-count" id="userResultsCount">Showing <%= users.length %> users</span>
+                        <span class="results-details" id="userResultsDetails">Total registered accounts</span>
+                    </div>
+                    <div class="view-options">
+                        <button class="view-toggle-btn active" data-view="grid" onclick="toggleUserView('grid')" title="Grid View">
+                            <i class="fas fa-th"></i>
+                        </button>
+                        <button class="view-toggle-btn" data-view="list" onclick="toggleUserView('list')" title="List View">
+                            <i class="fas fa-list"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="users-grid-container">
+                <% if (users && users.length > 0) { %>
+                    <div class="users-grid" id="usersGrid">
+                        <% users.forEach(user => { %>
+                            <div class="modern-user-card user-card" 
+                                 data-branch="<%= user.branch || '' %>" 
+                                 data-role="<%= user.role %>" 
+                                 data-year="<%= user.year || '' %>"
+                                 data-posts="<%= user.posts_count || 0 %>"
+                                 data-join-date="<%= user.created_at || new Date().toISOString() %>">
+                                <div class="user-card-header">
+                                    <div class="user-avatar-section">
+                                        <div class="profile-avatar <%= user.role %>-avatar">
+                                            <% if (user.role === 'admin') { %>
+                                                <i class="fas fa-user-shield"></i>
+                                            <% } else { %>
+                                                <i class="fas fa-user-graduate"></i>
+                                            <% } %>
+                                        </div>
+                                        <div class="user-status-badge">
+                                            <span class="status-indicator active"></span>
+                                        </div>
+                                    </div>
+                                    <div class="user-badge-section">
+                                        <span class="role-badge <%= user.role %>">
+                                            <%= user.role.charAt(0).toUpperCase() + user.role.slice(1) %>
+                                        </span>
+                                    </div>
+                                </div>
+                                
+                                <div class="user-card-content">
+                                    <h4 class="user-name"><%= user.name %></h4>
+                                    <p class="user-email"><%= user.email %></p>
+                                    
+                                    <div class="user-details-grid">
+                                        <div class="detail-row">
+                                            <div class="detail-item">
+                                                <i class="fas fa-graduation-cap detail-icon"></i>
+                                                <div class="detail-info">
+                                                    <span class="detail-label">Branch</span>
+                                                    <span class="detail-value"><%= user.branch || 'Not specified' %></span>
+                                                </div>
+                                            </div>
+                                            <% if (user.year && user.year > 0) { %>
+                                            <div class="detail-item">
+                                                <i class="fas fa-calendar detail-icon"></i>
+                                                <div class="detail-info">
+                                                    <span class="detail-label">Year</span>
+                                                    <span class="detail-value"><%= user.year %></span>
+                                                </div>
+                                            </div>
+                                            <% } %>
+                                        </div>
+                                        <div class="detail-row">
+                                            <div class="detail-item">
+                                                <i class="fas fa-file-alt detail-icon"></i>
+                                                <div class="detail-info">
+                                                    <span class="detail-label">Posts</span>
+                                                    <span class="detail-value posts-count"><%= user.post_count || 0 %></span>
+                                                </div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <i class="fas fa-clock detail-icon"></i>
+                                                <div class="detail-info">
+                                                    <span class="detail-label">Joined</span>
+                                                    <span class="detail-value"><%= user.joinedAgo || 'Recently' %></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="user-card-footer">
+                                    <div class="user-id-section">
+                                        <span class="user-id">ID: <%= user.id %></span>
+                                    </div>
+                                    <div class="user-actions">
+                                        <a href="/admin/posts?user=<%= user.id %>" class="action-btn primary-btn" title="View Posts">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="mailto:<%= user.email %>" class="action-btn secondary-btn" title="Send Email">
+                                            <i class="fas fa-envelope"></i>
+                                        </a>
+                                        <% if (user.role !== 'admin') { %>
+                                            <button class="action-btn info-btn" title="Send Personal Message" onclick="sendPersonalMessage(<%= user.id %>, '<%= user.name %>', '<%= user.email %>')">
+                                                <i class="fas fa-comment"></i>
+                                            </button>
+                                            <button class="action-btn danger-btn" title="Manage User" onclick="manageUser(<%= user.id %>)">
+                                                <i class="fas fa-cog"></i>
+                                            </button>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }) %>
+                    </div>
+                <% } else { %>
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h3>No Users Found</h3>
+                        <p>No registered users found in the system.</p>
+                        <button class="action-button primary" onclick="refreshPage()">
+                            <i class="fas fa-refresh"></i>
+                            <span>Refresh</span>
+                        </button>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Enhanced search and filter functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const userSearch = document.getElementById('userSearch');
+            const branchFilter = document.getElementById('branchFilter');
+            const roleFilter = document.getElementById('roleFilter');
+            
+            if (userSearch) userSearch.addEventListener('input', filterUsers);
+            if (branchFilter) branchFilter.addEventListener('change', filterUsers);
+            if (roleFilter) roleFilter.addEventListener('change', filterUsers);
+        });
+
+        function filterUsers() {
+            const searchTerm = document.getElementById('userSearch').value.toLowerCase();
+            const branchFilter = document.getElementById('branchFilter').value;
+            const roleFilter = document.getElementById('roleFilter').value;
+            const cards = document.querySelectorAll('.user-card');
+
+            cards.forEach(card => {
+                const name = card.dataset.name;
+                const email = card.dataset.email;
+                const branch = card.dataset.branch;
+                const role = card.dataset.role;
+
+                const matchesSearch = name.includes(searchTerm) || email.includes(searchTerm);
+                const matchesBranch = !branchFilter || branch === branchFilter;
+                const matchesRole = !roleFilter || role === roleFilter;
+
+                if (matchesSearch && matchesBranch && matchesRole) {
+                    card.style.display = '';
+                    card.style.animation = 'fadeIn 0.3s ease';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function manageUser(userId) {
+            showNotification('User management features coming soon!', 'info');
+        }
+        
+        function refreshPage() {
+            window.location.reload();
+        }
+        
+        function exportUsers() {
+            showNotification('Export feature will be available soon!', 'info');
+        }
+
+        // Enhanced notification function
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check' : type === 'error' ? 'exclamation' : 'info'}-circle"></i>
+                <span>${message}</span>
+                <button onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
+            `;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 4000);
+        }
+
+        // Personal Message Functions
+        let currentUserId = null;
+
+        function sendPersonalMessage(userId, userName, userEmail) {
+            currentUserId = userId;
+            
+            const modal = document.getElementById('personalMessageModal') || createPersonalMessageModal();
+            document.getElementById('studentNameDisplay').textContent = userName;
+            document.getElementById('studentEmailDisplay').textContent = userEmail;
+            document.getElementById('messageTitle').value = '';
+            document.getElementById('messageContent').value = '';
+            document.getElementById('messageCharCount').textContent = '0';
+            
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function createPersonalMessageModal() {
+            const modal = document.createElement('div');
+            modal.id = 'personalMessageModal';
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal-content personal-message-modal">
+                    <div class="modal-header">
+                        <h2><i class="fas fa-comment"></i> Send Personal Message</h2>
+                        <button class="modal-close" onclick="closePersonalMessageModal()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="modal-body">
+                        <div class="student-info">
+                            <div class="info-item">
+                                <strong>To Student:</strong>
+                                <span id="studentNameDisplay"></span>
+                            </div>
+                            <div class="info-item">
+                                <strong>Email:</strong>
+                                <span id="studentEmailDisplay"></span>
+                            </div>
+                        </div>
+                        
+                        <div class="message-form">
+                            <div class="form-group">
+                                <label for="messageTitle">Message Title <span class="required">*</span></label>
+                                <input type="text" id="messageTitle" placeholder="Enter message title..." maxlength="100" required>
+                                <small class="help-text">Brief title for the message (max 100 characters)</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="messageContent">Message Content <span class="required">*</span></label>
+                                <textarea id="messageContent" placeholder="Type your message to the student..." maxlength="1000" required oninput="updateMessageCharCount()"></textarea>
+                                <div class="char-counter">
+                                    <span id="messageCharCount">0</span>/1000 characters
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closePersonalMessageModal()">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                        <button type="button" class="btn btn-primary" onclick="confirmSendMessage()" id="sendMessageBtn">
+                            <i class="fas fa-paper-plane"></i> Send Message
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            return modal;
+        }
+
+        function closePersonalMessageModal() {
+            const modal = document.getElementById('personalMessageModal');
+            if (modal) {
+                modal.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+            currentUserId = null;
+        }
+
+        function updateMessageCharCount() {
+            const content = document.getElementById('messageContent').value;
+            const charCount = document.getElementById('messageCharCount');
+            charCount.textContent = content.length;
+            
+            if (content.length > 900) {
+                charCount.style.color = '#ef4444';
+            } else if (content.length > 700) {
+                charCount.style.color = '#f59e0b';
+            } else {
+                charCount.style.color = '#10b981';
+            }
+        }
+
+        function confirmSendMessage() {
+            const title = document.getElementById('messageTitle').value.trim();
+            const content = document.getElementById('messageContent').value.trim();
+            
+            if (!title || !content) {
+                showNotification('Please fill in both title and message content', 'error');
+                return;
+            }
+            
+            if (!currentUserId) {
+                showNotification('Invalid user selected', 'error');
+                return;
+            }
+            
+            // Show loading state
+            const sendBtn = document.getElementById('sendMessageBtn');
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+            
+            // Send message via API
+            fetch('/admin/send-message', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    userId: currentUserId,
+                    title: title,
+                    message: content
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('Message sent successfully!', 'success');
+                    closePersonalMessageModal();
+                } else {
+                    showNotification(data.message || 'Failed to send message', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error sending message:', error);
+                showNotification('Failed to send message. Please try again.', 'error');
+            })
+            .finally(() => {
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Message';
+            });
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('personalMessageModal');
+            if (event.target == modal) {
+                closePersonalMessageModal();
+            }
+        }
+
+        // Enhanced User Directory Filter Functions
+        let currentUserFilter = 'all';
+        let currentFilters = {
+            search: '',
+            branch: '',
+            role: '',
+            year: '',
+            sort: 'name'
+        };
+
+        // Initialize user directory filters
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeUserFilters();
+            updateActiveFiltersDisplay();
+            updateResultsSummary();
+        });
+
+        function initializeUserFilters() {
+            // Search functionality with suggestions
+            const searchInput = document.getElementById('userSearch');
+            const suggestionsContainer = document.querySelector('.search-suggestions');
+            
+            if (searchInput) {
+                let searchTimeout;
+                searchInput.addEventListener('input', function() {
+                    clearTimeout(searchTimeout);
+                    searchTimeout = setTimeout(() => {
+                        currentFilters.search = this.value;
+                        filterUsers();
+                        showSearchSuggestions(this.value);
+                    }, 300);
+                });
+
+                searchInput.addEventListener('blur', function() {
+                    setTimeout(() => {
+                        if (suggestionsContainer) {
+                            suggestionsContainer.style.display = 'none';
+                        }
+                    }, 200);
+                });
+            }
+
+            // Filter change handlers
+            const filters = ['branchFilter', 'roleFilter', 'yearFilter', 'sortFilter'];
+            filters.forEach(filterId => {
+                const element = document.getElementById(filterId);
+                if (element) {
+                    element.addEventListener('change', function() {
+                        const filterType = filterId.replace('Filter', '');
+                        currentFilters[filterType] = this.value;
+                        filterUsers();
+                        updateActiveFiltersDisplay();
+                    });
+                }
+            });
+        }
+
+        function showSearchSuggestions(query) {
+            const suggestionsContainer = document.querySelector('.search-suggestions');
+            if (!suggestionsContainer || query.length < 2) {
+                if (suggestionsContainer) suggestionsContainer.style.display = 'none';
+                return;
+            }
+
+            // Enhanced suggestions with common branch terms
+            const suggestions = [
+                'Computer Science', 'CS', 'Information Technology', 'IT', 
+                'Mechanical', 'Civil', 'Electrical', 'Electronics',
+                'Biomedical', 'Chemical', 'admin', 'student'
+            ].filter(item => item.toLowerCase().includes(query.toLowerCase())).slice(0, 5);
+
+            if (suggestions.length > 0) {
+                suggestionsContainer.innerHTML = suggestions.map(suggestion => 
+                    `<div class="search-suggestion-item" onclick="selectSuggestion('${suggestion}')">${suggestion}</div>`
+                ).join('');
+                suggestionsContainer.style.display = 'block';
+            } else {
+                suggestionsContainer.style.display = 'none';
+            }
+        }
+
+        function selectSuggestion(suggestion) {
+            document.getElementById('userSearch').value = suggestion;
+            currentFilters.search = suggestion;
+            filterUsers();
+            document.querySelector('.search-suggestions').style.display = 'none';
+        }
+
+        function setUserFilter(filter) {
+            currentUserFilter = filter;
+            
+            // Update tab active states
+            document.querySelectorAll('.enhanced-user-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector(`[data-filter="${filter}"]`).classList.add('active');
+            
+            filterUsers();
+        }
+
+        function filterUsers() {
+            const userCards = document.querySelectorAll('.user-card');
+            let visibleCount = 0;
+            
+            userCards.forEach(card => {
+                const userData = {
+                    name: card.querySelector('.user-name')?.textContent.toLowerCase() || '',
+                    email: card.querySelector('.user-email')?.textContent.toLowerCase() || '',
+                    branch: card.dataset.branch || '',
+                    role: card.dataset.role || '',
+                    year: card.dataset.year || '',
+                    joinDate: card.dataset.joinDate || ''
+                };
+
+                let shouldShow = true;
+
+                // Apply current filter (tab-based)
+                if (currentUserFilter === 'students' && userData.role !== 'student') shouldShow = false;
+                if (currentUserFilter === 'admins' && userData.role !== 'admin') shouldShow = false;
+                if (currentUserFilter === 'recent') {
+                    const joinDate = new Date(userData.joinDate);
+                    const thirtyDaysAgo = new Date();
+                    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+                    if (joinDate < thirtyDaysAgo) shouldShow = false;
+                }
+
+                // Apply search filter
+                if (currentFilters.search) {
+                    const searchTerm = currentFilters.search.toLowerCase();
+                    
+                    // Create expanded searchable text with common abbreviations
+                    let searchableText = userData.name + ' ' + userData.email + ' ' + userData.branch;
+                    
+                    // Add common abbreviations for branches
+                    if (userData.branch) {
+                        const branch = userData.branch.toLowerCase();
+                        if (branch.includes('computer') || branch.includes('cs')) {
+                            searchableText += ' cs computer science';
+                        }
+                        if (branch.includes('information') || branch.includes('it')) {
+                            searchableText += ' it information technology';
+                        }
+                        if (branch.includes('mechanical')) {
+                            searchableText += ' mech mechanical';
+                        }
+                        if (branch.includes('civil')) {
+                            searchableText += ' civil';
+                        }
+                        if (branch.includes('electrical')) {
+                            searchableText += ' electrical eee';
+                        }
+                        if (branch.includes('electronics')) {
+                            searchableText += ' electronics ece';
+                        }
+                    }
+                    
+                    // Debug logging for first few cards
+                    if (visibleCount < 3) {
+                        console.log('Debug Search:', {
+                            searchTerm,
+                            userData,
+                            searchableText,
+                            matches: searchableText.includes(searchTerm)
+                        });
+                    }
+                    
+                    if (!searchableText.includes(searchTerm)) shouldShow = false;
+                }
+
+                // Apply other filters
+                if (currentFilters.branch && userData.branch !== currentFilters.branch) shouldShow = false;
+                if (currentFilters.role && userData.role !== currentFilters.role) shouldShow = false;
+                if (currentFilters.year && userData.year !== currentFilters.year) shouldShow = false;
+
+                // Show/hide card
+                card.style.display = shouldShow ? 'block' : 'none';
+                if (shouldShow) visibleCount++;
+            });
+
+            // Sort visible cards
+            sortUsers();
+            updateResultsSummary(visibleCount);
+        }
+
+        function sortUsers() {
+            const container = document.querySelector('.users-grid') || document.querySelector('.users-list');
+            if (!container) return;
+
+            const cards = Array.from(container.querySelectorAll('.user-card:not([style*="display: none"])'));
+            
+            cards.sort((a, b) => {
+                const aData = {
+                    name: a.querySelector('.user-name')?.textContent || '',
+                    joinDate: new Date(a.dataset.joinDate || ''),
+                    branch: a.dataset.branch || '',
+                    posts: parseInt(a.dataset.posts) || 0
+                };
+                
+                const bData = {
+                    name: b.querySelector('.user-name')?.textContent || '',
+                    joinDate: new Date(b.dataset.joinDate || ''),
+                    branch: b.dataset.branch || '',
+                    posts: parseInt(b.dataset.posts) || 0
+                };
+
+                switch (currentFilters.sort) {
+                    case 'name-desc':
+                        return bData.name.localeCompare(aData.name);
+                    case 'date-new':
+                        return bData.joinDate - aData.joinDate;
+                    case 'date-old':
+                        return aData.joinDate - bData.joinDate;
+                    case 'posts':
+                        return bData.posts - aData.posts;
+                    case 'branch':
+                        return aData.branch.localeCompare(bData.branch);
+                    default: // 'name'
+                        return aData.name.localeCompare(bData.name);
+                }
+            });
+
+            // Reorder DOM elements
+            cards.forEach(card => container.appendChild(card));
+        }
+
+        function clearAllUserFilters() {
+            // Reset all filter values
+            currentFilters = {
+                search: '',
+                branch: '',
+                role: '',
+                year: '',
+                sort: 'name'
+            };
+
+            // Reset form elements
+            document.getElementById('userSearch').value = '';
+            document.getElementById('branchFilter').value = '';
+            document.getElementById('roleFilter').value = '';
+            document.getElementById('yearFilter').value = '';
+            document.getElementById('sortFilter').value = 'name';
+
+            // Reset to all users tab
+            setUserFilter('all');
+            
+            updateActiveFiltersDisplay();
+            filterUsers();
+        }
+
+        function updateActiveFiltersDisplay() {
+            const activeFiltersContainer = document.querySelector('.active-user-filters');
+            if (!activeFiltersContainer) return;
+
+            const activeFilters = [];
+
+            if (currentFilters.search) {
+                activeFilters.push(`Search: "${currentFilters.search}"`);
+            }
+            if (currentFilters.branch) {
+                activeFilters.push(`Branch: ${currentFilters.branch}`);
+            }
+            if (currentFilters.role) {
+                activeFilters.push(`Role: ${currentFilters.role}`);
+            }
+            if (currentFilters.year) {
+                activeFilters.push(`Year: ${currentFilters.year}`);
+            }
+            if (currentUserFilter !== 'all') {
+                activeFilters.push(`Filter: ${currentUserFilter}`);
+            }
+
+            if (activeFilters.length > 0) {
+                activeFiltersContainer.innerHTML = `
+                    <strong>Active Filters:</strong>
+                    ${activeFilters.map(filter => `<span class="active-filter-tag">${filter}</span>`).join('')}
+                `;
+                activeFiltersContainer.style.display = 'flex';
+            } else {
+                activeFiltersContainer.style.display = 'none';
+            }
+        }
+
+        function updateResultsSummary(visibleCount = null) {
+            const totalUsers = document.querySelectorAll('.user-card').length;
+            const showing = visibleCount !== null ? visibleCount : totalUsers;
+            
+            const resultsCount = document.querySelector('.results-count');
+            const resultsDetails = document.querySelector('.results-details');
+            
+            if (resultsCount) {
+                resultsCount.textContent = `Showing ${showing} of ${totalUsers} users`;
+            }
+            
+            if (resultsDetails) {
+                const filterText = currentUserFilter === 'all' ? 'all users' : currentUserFilter;
+                resultsDetails.textContent = `Filtered by: ${filterText}`;
+            }
+        }
+
+        function exportFilteredUsers() {
+            const visibleCards = document.querySelectorAll('.user-card:not([style*="display: none"])');
+            const userData = Array.from(visibleCards).map(card => ({
+                name: card.querySelector('.user-name')?.textContent || '',
+                email: card.querySelector('.user-email')?.textContent || '',
+                branch: card.dataset.branch || '',
+                role: card.dataset.role || '',
+                year: card.dataset.year || ''
+            }));
+
+            // Convert to CSV
+            const csvContent = [
+                ['Name', 'Email', 'Branch', 'Role', 'Year'],
+                ...userData.map(user => [user.name, user.email, user.branch, user.role, user.year])
+            ].map(row => row.join(',')).join('\n');
+
+            // Download CSV
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `filtered_users_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+
+            showNotification('Users exported successfully!', 'success');
+        }
+
+        function toggleViewMode(mode) {
+            document.querySelectorAll('.view-toggle-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            const container = document.querySelector('.users-container');
+            if (mode === 'grid') {
+                container.className = 'users-container users-grid';
+            } else {
+                container.className = 'users-container users-list';
+            }
+        }
+
+        // Clear search functionality
+        function clearUserSearch() {
+            document.getElementById('userSearch').value = '';
+            currentFilters.search = '';
+            filterUsers();
+            updateActiveFiltersDisplay();
+        }
+    </script>
+
+    <!-- Modern Admin Scripts -->
+    <script src="/js/admin-modern.js"></script>
+</body>
+</html>

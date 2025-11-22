@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pulse Student - About Us</title>
+    <link rel="stylesheet" href="/css/about.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-left">
+            <div class="logo">
+                <i class="fas fa-heartbeat"></i>
+                <span>Pulse Student</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/events">Events</a></li>
+                <li><a href="/resources">Resources</a></li>
+                <li><a href="/meet">Meet</a></li>
+            </ul>
+        </div>
+        <div class="navbar-right">
+            <button class="theme-toggle" onclick="toggleTheme()">
+                <i class="fas fa-moon"></i>
+            </button>
+            <% if (isAuthenticated && user) { %>
+                <!-- Authenticated User Menu -->
+                <div class="user-menu">
+                    <% if (user.role === 'admin') { %>
+                        <a href="/admin/dashboard" class="nav-btn admin-panel-btn" title="Admin Panel">
+                            <i class="fas fa-tachometer-alt"></i>
+                            Admin Panel
+                        </a>
+                    <% } %>
+                    <span class="user-info">
+                        <i class="fas fa-user-circle"></i>
+                        <%= user.name %>
+                    </span>
+                    <button class="nav-btn logout-btn" onclick="handleLogout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </button>
+                </div>
+            <% } else { %>
+                <!-- Guest User Menu -->
+                <a href="/login" class="nav-btn">Login</a>
+                <a href="/register" class="nav-btn">Register</a>
+                <a href="/admin-login" class="nav-btn admin-btn">Admin Login</a>
+            <% } %>
+            <a href="/about" class="nav-btn active">About Us</a>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="hero-content">
+                <h1><i class="fas fa-heartbeat"></i> Pulse Student</h1>
+                <p class="hero-subtitle">Empowering Student Voices, Building Better Campus Communities</p>
+                <p class="hero-description">
+                    Pulse Student is a comprehensive platform designed to bridge the gap between students and administration, 
+                    creating a transparent, efficient, and collaborative environment for addressing campus issues and sharing resources.
+                </p>
+            </div>
+        </section>
+
+        <!-- Mission Section -->
+        <section class="mission-section">
+            <div class="section-header">
+                <h2><i class="fas fa-bullseye"></i> Our Mission</h2>
+            </div>
+            <div class="mission-content">
+                <p>
+                    To create a digital ecosystem where every student voice matters, every issue is heard, 
+                    and every solution is collaborative. We believe in the power of technology to transform 
+                    campus life and make education more accessible, enjoyable, and efficient for everyone.
+                </p>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features-section">
+            <div class="section-header">
+                <h2><i class="fas fa-star"></i> Platform Features</h2>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                    <h3>Issue Reporting</h3>
+                    <p>Students can anonymously report campus issues, from infrastructure problems to policy concerns. Community voting helps prioritize urgent matters.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <h3>Event Management</h3>
+                    <p>Stay updated with all campus events, workshops, deadlines, and announcements. Never miss important dates or opportunities again.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-share-alt"></i>
+                    </div>
+                    <h3>Resource Sharing</h3>
+                    <p>Access and contribute to a vast library of study materials, notes, practical files, and projects organized by branch and year.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-video"></i>
+                    </div>
+                    <h3>Virtual Meetings</h3>
+                    <p>Participate in virtual discussions for serious issues. Admins can host meetings to directly address community concerns with stakeholders.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <h3>Anonymous Privacy</h3>
+                    <p>Report issues anonymously without fear of identification. Your privacy and security are our top priorities in fostering open communication.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Progress Tracking</h3>
+                    <p>Track the status of reported issues, view resolution progress, and see the impact of community involvement in campus improvements.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works Section -->
+        <section class="process-section">
+            <div class="section-header">
+                <h2><i class="fas fa-cogs"></i> How It Works</h2>
+            </div>
+            <div class="process-timeline">
+                <div class="timeline-item">
+                    <div class="timeline-icon">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <div class="timeline-content">
+                        <h3>Step 1: Register</h3>
+                        <p>Create your student account with your college credentials. Verification ensures authentic community participation.</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-icon">
+                        <i class="fas fa-edit"></i>
+                    </div>
+                    <div class="timeline-content">
+                        <h3>Step 2: Report & Share</h3>
+                        <p>Post issues anonymously, share resources, or browse community content. Engage with posts through voting and commenting.</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="timeline-content">
+                        <h3>Step 3: Community Support</h3>
+                        <p>Community members vote on issues to indicate support. Higher votes bring issues to admin attention for priority resolution.</p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="timeline-content">
+                        <h3>Step 4: Resolution</h3>
+                        <p>Admins review prioritized issues, initiate meetings if needed, and work towards solutions with transparent progress updates.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Impact Section -->
+        <section class="impact-section">
+            <div class="section-header">
+                <h2><i class="fas fa-chart-bar"></i> Our Impact</h2>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">1,247</div>
+                    <div class="stat-label">Issues Reported</div>
+                    <div class="stat-description">Total campus issues brought to attention</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-number">892</div>
+                    <div class="stat-label">Issues Resolved</div>
+                    <div class="stat-description">Successfully addressed and implemented</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-number">3,456</div>
+                    <div class="stat-label">Active Students</div>
+                    <div class="stat-description">Registered and participating members</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-number">15,789</div>
+                    <div class="stat-label">Resources Shared</div>
+                    <div class="stat-description">Study materials and files uploaded</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Values Section -->
+        <section class="values-section">
+            <div class="section-header">
+                <h2><i class="fas fa-heart"></i> Our Values</h2>
+            </div>
+            <div class="values-grid">
+                <div class="value-card">
+                    <i class="fas fa-eye"></i>
+                    <h3>Transparency</h3>
+                    <p>Open communication between students and administration with clear progress tracking.</p>
+                </div>
+                
+                <div class="value-card">
+                    <i class="fas fa-hands-helping"></i>
+                    <h3>Collaboration</h3>
+                    <p>Building solutions together through community participation and shared responsibility.</p>
+                </div>
+                
+                <div class="value-card">
+                    <i class="fas fa-shield-alt"></i>
+                    <h3>Privacy</h3>
+                    <p>Protecting student identity while encouraging honest feedback and open discussions.</p>
+                </div>
+                
+                <div class="value-card">
+                    <i class="fas fa-balance-scale"></i>
+                    <h3>Fairness</h3>
+                    <p>Equal voice for every student regardless of year, branch, or background.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section class="contact-section">
+            <div class="section-header">
+                <h2><i class="fas fa-envelope"></i> Get In Touch</h2>
+            </div>
+            <div class="contact-content">
+                <p>Have questions, suggestions, or need support? We're here to help!</p>
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <span>support@pulsestudent.edu</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-phone"></i>
+                        <span>+1 (555) 123-4567</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Student Affairs Office, Main Campus</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/about.js"></script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/admin-enhanced.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="admin-body">
+
+    <!-- Include common admin header -->
+    <% 
+        // Set flaggedCount from dashboardData for navigation 
+        if (typeof dashboardData !== 'undefined' && dashboardData.flaggedCount) {
+            flaggedCount = dashboardData.flaggedCount;
+        }
+    %>
+    <%- include('../partials/admin-header') %>
+
+
+
+    <!-- Dashboard Content -->
+    <div class="admin-content">
+        <div class="content-wrapper">
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="modern-stat-card users-card">
+                    <div class="card-background"></div>
+                    <div class="stat-icon users">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 class="stat-number"><%= dashboardData.userCount %></h3>
+                        <p class="stat-label">Registered Students</p>
+                    </div>
+                    <a href="/admin/users" class="stat-link">
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="modern-stat-card posts-card">
+                    <div class="card-background"></div>
+                    <div class="stat-icon posts">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 class="stat-number"><%= dashboardData.postCount %></h3>
+                        <p class="stat-label">Total Posts</p>
+                    </div>
+                    <a href="/admin/posts" class="stat-link">
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="modern-stat-card flagged-card">
+                    <div class="card-background"></div>
+                    <div class="stat-icon flagged">
+                        <i class="fas fa-flag"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 class="stat-number"><%= dashboardData.flaggedCount %></h3>
+                        <p class="stat-label">Flagged Posts</p>
+                    </div>
+                    <a href="/admin/flagged-posts" class="stat-link">
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="modern-stat-card pending-card">
+                    <div class="card-background"></div>
+                    <div class="stat-icon pending">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 class="stat-number"><%= dashboardData.pendingCount %></h3>
+                        <p class="stat-label">Pending Posts</p>
+                    </div>
+                    <a href="/admin/posts?filter=pending" class="stat-link">
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Recent Posts Section -->
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-clock"></i> Recent Posts</h2>
+                    <a href="/admin/posts" class="view-all-btn">
+                        View All Posts <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="recent-posts-container">
+                    <% if (dashboardData.recentPosts && dashboardData.recentPosts.length > 0) { %>
+                        <% dashboardData.recentPosts.forEach(post => { %>
+                            <div class="modern-post-card">
+                                <div class="post-card-header">
+                                    <div class="author-info">
+                                        <div class="profile-avatar">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                        <div class="author-details">
+                                            <span class="author-name"><%= post.user_name %></span>
+                                            <span class="post-time"><%= post.timeAgo %></span>
+                                        </div>
+                                    </div>
+                                    <div class="post-status-badges">
+                                        <span class="status-badge <%= post.status %>">
+                                            <%= post.status.charAt(0).toUpperCase() + post.status.slice(1) %>
+                                        </span>
+                                        <span class="priority-badge <%= post.priority %>">
+                                            <%= post.priority.charAt(0).toUpperCase() + post.priority.slice(1) %>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="post-card-content">
+                                    <h4 class="post-title"><%= post.title %></h4>
+                                    <span class="post-category-tag"><%= post.category %></span>
+                                    <p class="post-description"><%= post.description.length > 120 ? post.description.substring(0, 120) + '...' : post.description %></p>
+                                </div>
+                                <div class="post-card-footer">
+                                    <div class="post-engagement">
+                                        <span class="votes-count">
+                                            <i class="fas fa-thumbs-up"></i>
+                                            <%= post.votes %>
+                                        </span>
+                                        <span class="comments-count">
+                                            <i class="fas fa-comments"></i>
+                                            0
+                                        </span>
+                                    </div>
+                                    <div class="post-actions">
+                                        <button class="action-btn view-btn" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="action-btn moderate-btn" title="Moderate">
+                                            <i class="fas fa-gavel"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }) %>
+                    <% } else { %>
+                        <div class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <h3>No Recent Posts</h3>
+                            <p>No posts have been created recently.</p>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- Scripts -->
+    <script src="/js/admin-enhanced.js"></script>
+    <script src="/js/admin-theme.js"></script>
+</body>
+</html>

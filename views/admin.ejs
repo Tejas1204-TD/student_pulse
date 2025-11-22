@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pulse Student - Admin Panel</title>
+    <link rel="stylesheet" href="/css/admin-new.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-heartbeat pulse-icon"></i>
+                <span class="logo-text">Pulse Admin</span>
+            </div>
+            <button class="sidebar-toggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        
+        <!-- Admin Profile Section -->
+        <div class="admin-profile">
+            <div class="profile-avatar">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div class="profile-info">
+                <h3>Admin User</h3>
+                <p>Administrator</p>
+                <div class="profile-status">
+                    <span class="status-indicator online"></span>
+                    <span>Online</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="sidebar-nav">
+            <ul class="nav-menu">
+                <li class="nav-item active">
+                    <a href="#dashboard" class="nav-link" onclick="showSection('dashboard')">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#students" class="nav-link" onclick="showSection('students')">
+                        <i class="fas fa-users"></i>
+                        <span>Students</span>
+                        <span class="nav-badge">247</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#posts" class="nav-link" onclick="showSection('posts')">
+                        <i class="fas fa-clipboard-list"></i>
+                        <span>Posts</span>
+                        <span class="nav-badge urgent">23</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#events" class="nav-link" onclick="showSection('events')">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Events</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#analytics" class="nav-link" onclick="showSection('analytics')">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Analytics</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#settings" class="nav-link" onclick="showSection('settings')">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Sidebar Footer -->
+        <div class="sidebar-footer">
+            <div class="theme-controls">
+                <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="nav-btn logout-btn" onclick="logout()" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content" id="mainContent">
+        <!-- Top Header -->
+        <header class="top-header">
+            <div class="header-left">
+                <button class="mobile-menu-btn" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="page-title">
+                    <i class="fas fa-tachometer-alt"></i>
+                    Dashboard Overview
+                </h1>
+            </div>
+            <div class="header-right">
+                <div class="header-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search anything...">
+                </div>
+                <div class="header-notifications">
+                    <button class="notification-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-count">5</span>
+                    </button>
+                </div>
+                <a href="/" class="main-site-btn" title="Go to Main Site">
+                    <i class="fas fa-home"></i>
+                    <span>Main Site</span>
+                </a>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard-content" id="dashboardSection">
+            <!-- Welcome Section -->
+            <div class="welcome-section">
+                <div class="welcome-text">
+                    <h2>Welcome back, Admin! 👋</h2>
+                    <p>Here's what's happening in your campus today</p>
+                    <div class="quick-actions">
+                        <button class="quick-action-btn primary">
+                            <i class="fas fa-plus"></i>
+                            Add Student
+                        </button>
+                        <button class="quick-action-btn secondary">
+                            <i class="fas fa-calendar-plus"></i>
+                            New Event
+                        </button>
+                        <button class="quick-action-btn tertiary">
+                            <i class="fas fa-bullhorn"></i>
+                            Announcement
+                        </button>
+                    </div>
+                </div>
+                <div class="welcome-visual">
+                    <div class="activity-pulse">
+                        <div class="pulse-ring"></div>
+                        <div class="pulse-ring"></div>
+                        <div class="pulse-ring"></div>
+                        <i class="fas fa-heartbeat"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card primary">
+                    <div class="stat-content">
+                        <div class="stat-header">
+                            <div class="stat-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-trend up">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>+12%</span>
+                            </div>
+                        </div>
+                        <div class="stat-info">
+                            <h3 class="stat-number" data-count="1247">0</h3>
+                            <p class="stat-label">Total Students</p>
+                            <div class="stat-progress">
+                                <div class="progress-bar" style="width: 85%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card urgent">
+                    <div class="stat-content">
+                        <div class="stat-header">
+                            <div class="stat-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="stat-trend down">
+                                <i class="fas fa-arrow-down"></i>
+                                <span>-8%</span>
+                            </div>
+                        </div>
+                        <div class="stat-info">
+                            <h3 class="stat-number urgent-number" data-count="23">0</h3>
+                            <p class="stat-label">Active Issues</p>
+                            <div class="stat-progress">
+                                <div class="progress-bar urgent-bar" style="width: 23%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card success">
+                    <div class="stat-content">
+                        <div class="stat-header">
+                            <div class="stat-icon">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="stat-trend up">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>+25%</span>
+                            </div>
+                        </div>
+                        <div class="stat-info">
+                            <h3 class="stat-number" data-count="8">0</h3>
+                            <p class="stat-label">Scheduled Events</p>
+                            <div class="stat-progress">
+                                <div class="progress-bar success-bar" style="width: 60%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card info">
+                    <div class="stat-content">
+                        <div class="stat-header">
+                            <div class="stat-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="stat-trend up">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>+18%</span>
+                            </div>
+                        </div>
+                        <div class="stat-info">
+                            <h3 class="stat-number" data-count="156">0</h3>
+                            <p class="stat-label">Resolved Issues</p>
+                            <div class="stat-progress">
+                                <div class="progress-bar info-bar" style="width: 78%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Grid -->
+            <div class="dashboard-grid">
+                <!-- Recent Activity -->
+                <div class="dashboard-card recent-activity">
+                    <div class="card-header">
+                        <h3><i class="fas fa-clock"></i> Recent Activity</h3>
+                        <button class="card-action">View All</button>
+                    </div>
+                    <div class="activity-list">
+                        <div class="activity-item">
+                            <div class="activity-icon new">
+                                <i class="fas fa-user-plus"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4>New Student Registered</h4>
+                                <p>Rahul Sharma joined CSE Department</p>
+                                <span class="activity-time">2 minutes ago</span>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon urgent">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4>High Priority Issue</h4>
+                                <p>Parking crisis reported by multiple students</p>
+                                <span class="activity-time">15 minutes ago</span>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <div class="activity-icon success">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4>Issue Resolved</h4>
+                                <p>Library AC issue has been fixed</p>
+                                <span class="activity-time">1 hour ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Priority Posts -->
+                <div class="dashboard-card priority-posts">
+                    <div class="card-header">
+                        <h3><i class="fas fa-fire"></i> Priority Posts</h3>
+                        <div class="priority-filters">
+                            <button class="filter-chip active" data-filter="all">All</button>
+                            <button class="filter-chip" data-filter="urgent">Urgent</button>
+                            <button class="filter-chip" data-filter="high">High</button>
+                        </div>
+                    </div>
+                    <div class="posts-list">
+                        <div class="post-item urgent">
+                            <div class="post-priority-indicator"></div>
+                            <div class="post-content">
+                                <div class="post-header">
+                                    <h4>Parking Area Crisis</h4>
+                                    <div class="post-votes">
+                                        <i class="fas fa-arrow-up"></i>
+                                        <span>24</span>
+                                    </div>
+                                </div>
+                                <p>Critical shortage of parking spaces causing daily issues...</p>
+                                <div class="post-meta">
+                                    <span><i class="fas fa-user"></i> Rajesh K.</span>
+                                    <span><i class="fas fa-clock"></i> 2d ago</span>
+                                    <span><i class="fas fa-comments"></i> 18</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="post-item high">
+                            <div class="post-priority-indicator"></div>
+                            <div class="post-content">
+                                <div class="post-header">
+                                    <h4>Canteen Food Quality</h4>
+                                    <div class="post-votes">
+                                        <i class="fas fa-arrow-up"></i>
+                                        <span>18</span>
+                                    </div>
+                                </div>
+                                <p>Students requesting better quality food and variety...</p>
+                                <div class="post-meta">
+                                    <span><i class="fas fa-user"></i> Priya S.</span>
+                                    <span><i class="fas fa-clock"></i> 5d ago</span>
+                                    <span><i class="fas fa-comments"></i> 12</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Analytics -->
+            <div class="analytics-preview">
+                <div class="analytics-card">
+                    <h3><i class="fas fa-chart-line"></i> Weekly Trends</h3>
+                    <div class="chart-placeholder">
+                        <div class="trend-item">
+                            <span>New Issues</span>
+                            <div class="trend-bar">
+                                <div class="trend-fill" style="width: 45%"></div>
+                            </div>
+                            <span>45</span>
+                        </div>
+                        <div class="trend-item">
+                            <span>Resolved</span>
+                            <div class="trend-bar">
+                                <div class="trend-fill success" style="width: 78%"></div>
+                            </div>
+                            <span>78</span>
+                        </div>
+                        <div class="trend-item">
+                            <span>In Progress</span>
+                            <div class="trend-bar">
+                                <div class="trend-fill warning" style="width: 32%"></div>
+                            </div>
+                            <span>32</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Other Sections (Hidden by default) -->
+        <div class="dashboard-content hidden" id="studentsSection">
+            <div class="section-header">
+                <h2><i class="fas fa-users"></i> Student Management</h2>
+                <div class="section-actions">
+                    <input type="text" id="studentSearch" placeholder="Search students..." class="search-input">
+                    <button class="filter-btn active" onclick="filterStudents('all')">All Students</button>
+                    <button class="filter-btn" onclick="filterStudents('active')">Active</button>
+                    <button class="filter-btn" onclick="filterStudents('inactive')">Inactive</button>
+                </div>
+            </div>
+            
+            <div class="students-table-container">
+                <table class="students-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Branch</th>
+                            <th>Year</th>
+                            <th>Posts Made</th>
+                            <th>Posts Solved</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentsTableBody">
+                        <!-- Student rows will be populated by JavaScript -->
+                        <tr>
+                            <td>
+                                <div class="student-info">
+                                    <div class="student-avatar">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <span>Rajesh Kumar</span>
+                                </div>
+                            </td>
+                            <td>rajesh.kumar@student.college.edu</td>
+                            <td>CSE</td>
+                            <td>3rd Year</td>
+                            <td><span class="badge posts-made">12</span></td>
+                            <td><span class="badge posts-solved">8</span></td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="action-btn view" title="View Profile">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="action-btn edit" title="Edit Student">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="action-btn ban" title="Suspend Student">
+                                        <i class="fas fa-user-slash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="student-info">
+                                    <div class="student-avatar">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <span>Priya Sharma</span>
+                                </div>
+                            </td>
+                            <td>priya.sharma@student.college.edu</td>
+                            <td>ECE</td>
+                            <td>2nd Year</td>
+                            <td><span class="badge posts-made">18</span></td>
+                            <td><span class="badge posts-solved">15</span></td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="action-btn view" title="View Profile">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="action-btn edit" title="Edit Student">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="action-btn ban" title="Suspend Student">
+                                        <i class="fas fa-user-slash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="student-info">
+                                    <div class="student-avatar">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <span>Amit Patel</span>
+                                </div>
+                            </td>
+                            <td>amit.patel@student.college.edu</td>
+                            <td>IT</td>
+                            <td>4th Year</td>
+                            <td><span class="badge posts-made">25</span></td>
+                            <td><span class="badge posts-solved">22</span></td>
+                            <td><span class="status-badge active">Active</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="action-btn view" title="View Profile">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="action-btn edit" title="Edit Student">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="action-btn ban" title="Suspend Student">
+                                        <i class="fas fa-user-slash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="student-info">
+                                    <div class="student-avatar">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <span>Sneha Gupta</span>
+                                </div>
+                            </td>
+                            <td>sneha.gupta@student.college.edu</td>
+                            <td>EEE</td>
+                            <td>1st Year</td>
+                            <td><span class="badge posts-made">6</span></td>
+                            <td><span class="badge posts-solved">3</span></td>
+                            <td><span class="status-badge inactive">Inactive</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="action-btn view" title="View Profile">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="action-btn edit" title="Edit Student">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="action-btn ban" title="Suspend Student">
+                                        <i class="fas fa-user-slash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- High Priority Posts Section -->
+        <div class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-fire"></i> High Priority Posts</h2>
+                <p class="section-subtitle">Posts requiring immediate attention (High votes)</p>
+            </div>
+            
+            <div class="high-priority-posts">
+                <div class="priority-post-card urgent">
+                    <div class="post-header">
+                        <div class="post-priority">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>URGENT</span>
+                        </div>
+                        <div class="post-votes">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>24 votes</span>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        <h3>Parking Area Crisis - Immediate Action Needed</h3>
+                        <p>Critical shortage of parking spaces causing daily issues for students. Multiple complaints received.</p>
+                        <div class="post-meta">
+                            <span><i class="fas fa-user"></i> Posted by Rajesh Kumar</span>
+                            <span><i class="fas fa-clock"></i> 2 days ago</span>
+                            <span><i class="fas fa-comments"></i> 18 comments</span>
+                        </div>
+                    </div>
+                    <div class="post-actions">
+                        <button class="action-btn resolve">
+                            <i class="fas fa-check"></i>
+                            Mark Resolved
+                        </button>
+                        <button class="action-btn schedule">
+                            <i class="fas fa-calendar"></i>
+                            Schedule Meeting
+                        </button>
+                        <button class="action-btn view">
+                            <i class="fas fa-eye"></i>
+                            View Details
+                        </button>
+                    </div>
+                </div>
+
+                <div class="priority-post-card high">
+                    <div class="post-header">
+                        <div class="post-priority">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>HIGH</span>
+                        </div>
+                        <div class="post-votes">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>18 votes</span>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        <h3>Canteen Food Quality Improvement</h3>
+                        <p>Students are requesting better quality food and more variety in the canteen menu.</p>
+                        <div class="post-meta">
+                            <span><i class="fas fa-user"></i> Posted by Priya Sharma</span>
+                            <span><i class="fas fa-clock"></i> 5 days ago</span>
+                            <span><i class="fas fa-comments"></i> 12 comments</span>
+                        </div>
+                    </div>
+                    <div class="post-actions">
+                        <button class="action-btn resolve">
+                            <i class="fas fa-check"></i>
+                            Mark Resolved
+                        </button>
+                        <button class="action-btn schedule">
+                            <i class="fas fa-calendar"></i>
+                            Schedule Meeting
+                        </button>
+                        <button class="action-btn view">
+                            <i class="fas fa-eye"></i>
+                            View Details
+                        </button>
+                    </div>
+                </div>
+
+                <div class="priority-post-card high">
+                    <div class="post-header">
+                        <div class="post-priority">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>HIGH</span>
+                        </div>
+                        <div class="post-votes">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>15 votes</span>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        <h3>Library Hours Extension Request</h3>
+                        <p>Students need extended library hours during exam periods for better study environment.</p>
+                        <div class="post-meta">
+                            <span><i class="fas fa-user"></i> Posted by Amit Patel</span>
+                            <span><i class="fas fa-clock"></i> 1 week ago</span>
+                            <span><i class="fas fa-comments"></i> 9 comments</span>
+                        </div>
+                    </div>
+                    <div class="post-actions">
+                        <button class="action-btn resolve">
+                            <i class="fas fa-check"></i>
+                            Mark Resolved
+                        </button>
+                        <button class="action-btn schedule">
+                            <i class="fas fa-calendar"></i>
+                            Schedule Meeting
+                        </button>
+                        <button class="action-btn view">
+                            <i class="fas fa-eye"></i>
+                            View Details
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Posts Section -->
+        <div class="dashboard-content hidden" id="postsSection">
+            <h2>Posts Management</h2>
+            <p>Posts management content will go here...</p>
+        </div>
+
+        <!-- Events Section -->
+        <div class="dashboard-content hidden" id="eventsSection">
+            <h2>Events Management</h2>
+            <p>Events management content will go here...</p>
+        </div>
+
+        <!-- Analytics Section -->
+        <div class="dashboard-content hidden" id="analyticsSection">
+            <h2>Analytics & Reports</h2>
+            <p>Analytics content will go here...</p>
+        </div>
+
+        <!-- Settings Section -->
+        <div class="dashboard-content hidden" id="settingsSection">
+            <h2>System Settings</h2>
+            <p>Settings content will go here...</p>
+        </div>
+    </div>
+
+    <script src="/js/admin-new.js"></script>
+</body>
+</html>

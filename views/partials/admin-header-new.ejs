@@ -1,0 +1,176 @@
+<!-- Modern Professional Admin Layout -->
+<div class="admin-layout">
+    <!-- Modern Sidebar -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="sidebar-header">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <h2 class="logo-text">Pulse Admin</h2>
+            </div>
+            <button class="sidebar-toggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <h3 class="nav-section-title">Main</h3>
+                <ul class="nav-list">
+                    <li class="nav-item <%= page === 'admin-dashboard' ? 'active' : '' %>">
+                        <a href="/admin/dashboard" class="nav-link">
+                            <i class="nav-icon fas fa-chart-pie"></i>
+                            <span class="nav-text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item <%= page === 'admin-users' ? 'active' : '' %>">
+                        <a href="/admin/users" class="nav-link">
+                            <i class="nav-icon fas fa-users"></i>
+                            <span class="nav-text">Students</span>
+                            <span class="nav-badge"><%= typeof userCount !== 'undefined' ? userCount : '0' %></span>
+                        </a>
+                    </li>
+                    <li class="nav-item <%= page === 'admin-posts' ? 'active' : '' %>">
+                        <a href="/admin/posts" class="nav-link">
+                            <i class="nav-icon fas fa-file-alt"></i>
+                            <span class="nav-text">Posts</span>
+                        </a>
+                    </li>
+                    <li class="nav-item <%= page === 'admin-flagged-posts' ? 'active' : '' %>">
+                        <a href="/admin/flagged-posts" class="nav-link">
+                            <i class="nav-icon fas fa-flag"></i>
+                            <span class="nav-text">Flagged Posts</span>
+                            <% if (typeof flaggedCount !== 'undefined' && flaggedCount > 0) { %>
+                                <span class="nav-badge urgent"><%= flaggedCount %></span>
+                            <% } %>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3 class="nav-section-title">Tools</h3>
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <a href="/admin/analytics" class="nav-link">
+                            <i class="nav-icon fas fa-chart-line"></i>
+                            <span class="nav-text">Analytics</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/admin/settings" class="nav-link">
+                            <i class="nav-icon fas fa-cog"></i>
+                            <span class="nav-text">Settings</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/admin/reports" class="nav-link">
+                            <i class="nav-icon fas fa-file-download"></i>
+                            <span class="nav-text">Reports</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-avatar">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div class="user-info">
+                    <h4 class="user-name"><%= user.name %></h4>
+                    <p class="user-role">Administrator</p>
+                </div>
+            </div>
+            <div class="sidebar-actions">
+                <button class="action-btn theme-toggle" onclick="toggleAdminTheme()" title="Toggle Theme">
+                    <i id="theme-toggle-icon" class="fas fa-sun"></i>
+                </button>
+                <button class="action-btn" title="Notifications">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-dot">3</span>
+                </button>
+                <a href="/logout" class="action-btn logout" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="admin-main">
+        <!-- Top Header Bar -->
+        <header class="admin-header">
+            <div class="header-left">
+                <button class="mobile-menu-btn" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="page-breadcrumb">
+                    <h1 class="page-title">
+                        <% if (page === 'admin-dashboard') { %>
+                            <i class="fas fa-chart-pie"></i> Dashboard
+                        <% } else if (page === 'admin-users') { %>
+                            <i class="fas fa-users"></i> Student Management
+                        <% } else if (page === 'admin-posts') { %>
+                            <i class="fas fa-file-alt"></i> Post Management
+                        <% } else if (page === 'admin-flagged-posts') { %>
+                            <i class="fas fa-flag"></i> Flagged Posts
+                        <% } else { %>
+                            <i class="fas fa-cog"></i> Admin Panel
+                        <% } %>
+                    </h1>
+                    <nav class="breadcrumb">
+                        <a href="/admin/dashboard">Admin</a>
+                        <span class="breadcrumb-separator">/</span>
+                        <span class="current-page">
+                            <% if (page === 'admin-dashboard') { %>Dashboard
+                            <% } else if (page === 'admin-users') { %>Students
+                            <% } else if (page === 'admin-posts') { %>Posts
+                            <% } else if (page === 'admin-flagged-posts') { %>Flagged Posts
+                            <% } else { %>Admin Panel<% } %>
+                        </span>
+                    </nav>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <div class="header-actions">
+                    <button class="header-btn" title="Quick Search">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <button class="header-btn" title="Add New">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                    <a href="/" class="header-btn" title="View Site">
+                        <i class="fas fa-external-link-alt"></i>
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Container -->
+        <div class="admin-content">
+            <!-- Success/Error Messages -->
+            <% if (typeof success !== 'undefined' && success) { %>
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i>
+                    <span><%= success %></span>
+                    <button class="alert-close" onclick="this.parentElement.remove()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            <% } %>
+
+            <% if (typeof error !== 'undefined' && error) { %>
+                <div class="alert alert-error">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span><%= error %></span>
+                    <button class="alert-close" onclick="this.parentElement.remove()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            <% } %>
+
+            <!-- Page Content Will Go Here -->

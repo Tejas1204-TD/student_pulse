@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pulse Student - Home</title>
+    <link rel="stylesheet" href="/css/index.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-left">
+            <div class="logo">
+                <i class="fas fa-heartbeat"></i>
+                <span>Pulse Student</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="/" class="active">Home</a></li>
+                <li><a href="/events">Events</a></li>
+                <li><a href="/resources">Resources</a></li>
+                <li><a href="/meet">Meet</a></li>
+                <% if (isAuthenticated) { %>
+                <li><a href="/profile">Profile</a></li>
+                <% } %>
+            </ul>
+        </div>
+        <div class="navbar-right">
+            <button class="theme-toggle" onclick="toggleTheme()">
+                <i class="fas fa-moon"></i>
+            </button>
+            <% if (isAuthenticated && user) { %>
+                <!-- Authenticated User Menu -->
+                <div class="user-menu">
+                    <% if (user.role === 'admin') { %>
+                        <a href="/admin/dashboard" class="nav-btn admin-panel-btn" title="Admin Panel">
+                            <i class="fas fa-tachometer-alt"></i>
+                            Admin Panel
+                        </a>
+                    <% } else { %>
+                        <!-- Student Notifications -->
+                        <div class="notification-bell" onclick="toggleNotifications()">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
+                        </div>
+                    <% } %>
+                    <span class="user-info">
+                        <i class="fas fa-user-circle"></i>
+                        <%= user.name %>
+                    </span>
+                    <button class="nav-btn logout-btn" onclick="handleLogout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </button>
+                </div>
+            <% } else { %>
+                <!-- Guest User Menu -->
+                <a href="/login" class="nav-btn">Login</a>
+                <a href="/register" class="nav-btn">Register</a>
+                <a href="/admin-login" class="nav-btn admin-btn">Admin Login</a>
+            <% } %>
+            <a href="/about" class="nav-btn">About Us</a>
+        </div>
+    </nav>
+
+    <!-- Notification Dropdown for Students -->
+    <% if (isAuthenticated && user && user.role !== 'admin') { %>
+    <div class="notification-dropdown" id="notificationDropdown">
+        <div class="notification-header">
+            <h3><i class="fas fa-bell"></i> Notifications</h3>
+            <button class="mark-all-read" onclick="markAllAsRead()">Mark All Read</button>
+        </div>
+        <div class="notification-list" id="notificationList">
+            <div class="loading-notifications">
+                <i class="fas fa-spinner fa-spin"></i>
+                <span>Loading notifications...</span>
+            </div>
+        </div>
+        <div class="notification-footer">
+            <a href="/profile#notifications" class="view-all-link">View All Notifications</a>
+        </div>
+    </div>
+    <% } %>
+
+    <!-- Success/Error Messages -->
+    <% if (typeof success !== 'undefined' && success) { %>
+    <div class="alert alert-success">
+        <i class="fas fa-check-circle"></i>
+        <%= success %>
+    </div>
+    <% } %>
+    
+    <% if (typeof error !== 'undefined' && error) { %>
+    <div class="alert alert-error">
+        <i class="fas fa-exclamation-circle"></i>
+        <%= error %>
+    </div>
+    <% } %>
+
+    <div class="main-container">
+        <!-- Left Sidebar - Student Profile -->
+        <aside class="left-sidebar">
+            <div class="profile-card">
+                <div class="profile-header">
+                    <div class="profile-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h3><%= user.name %></h3>
+                </div>
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Branch</span>
+                        <span class="stat-value"><%= user.branch %></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Year</span>
+                        <span class="stat-value"><%= user.year %><%= user.year == 1 ? 'st' : user.year == 2 ? 'nd' : user.year == 3 ? 'rd' : 'th' %> Year</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Posts Created</span>
+                        <span class="stat-value"><%= userStats.postsCreated %></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Issues Solved</span>
+                        <span class="stat-value"><%= userStats.issuesSolved %></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Contributions</span>
+                        <span class="stat-value"><%= userStats.contributions %></span>
+                    </div>
+                </div>
+                
+                <!-- See Full Profile Button -->
+                <div class="profile-actions">
+                    <a href="/profile" class="see-full-profile-btn">
+                        <i class="fas fa-user-circle"></i>
+                        See Full Profile
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Center Feed -->
+        <main class="center-feed">
+            <% if (isAuthenticated) { %>
+            <div class="create-post-card">
+                <div class="post-input">
+                    <div class="input-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <input type="text" placeholder="What's the issue on your mind, <%= user.name %>?" onclick="openPostModal()">
+                </div>
+                <div class="post-actions">
+                    <button class="post-action-btn" onclick="openPostModal()">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Report Issue
+                    </button>
+                </div>
+            </div>
+            <% } else { %>
+            <div class="auth-prompt-card">
+                <h3><i class="fas fa-sign-in-alt"></i> Welcome to Pulse Student</h3>
+                <p>Please log in to start posting issues and accessing resources.</p>
+                <div class="auth-buttons">
+                    <a href="/login" class="auth-btn login-btn">Login</a>
+                    <a href="/register" class="auth-btn register-btn">Register</a>
+                </div>
+            </div>
+            <% } %>
+
+            <!-- Issue Posts Feed -->
+            <div class="posts-feed">
+                <% if (isAuthenticated) { %>
+                    <% if (posts && posts.length > 0) { %>
+                        <% posts.forEach(post => { %>
+                        <div class="post-card" data-post-id="<%= post.id %>">
+                            <div class="post-header">
+                                <div class="post-avatar">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="post-info">
+                                    <h4>
+                                        <% if (user && post.user_id == user.id) { %>
+                                            You
+                                        <% } else { %>
+                                            Anonymous Student
+                                        <% } %>
+                                    </h4>
+                                    <span class="post-time"><%= post.created_at %></span>
+                                </div>
+                            </div>
+                            <div class="post-content">
+                                <h3><%= post.title %></h3>
+                                <p><%= post.description %></p>
+                                <% if (post.image_url) { %>
+                                <img src="<%= post.image_url %>" alt="Post image" class="post-image">
+                                <% } %>
+                                
+                                <!-- Post Status Badge -->
+                                <% if (post.status) { %>
+                                <div class="post-status-badge">
+                                    <% 
+                                        let statusIcon, statusClass, statusText;
+                                        switch(post.status) {
+                                            case 'pending':
+                                                statusIcon = 'clock';
+                                                statusClass = 'status-pending';
+                                                statusText = 'Under Review';
+                                                break;
+                                            case 'approved':
+                                                statusIcon = 'check';
+                                                statusClass = 'status-approved';
+                                                statusText = 'Approved';
+                                                break;
+                                            case 'in-progress':
+                                                statusIcon = 'spinner';
+                                                statusClass = 'status-progress';
+                                                statusText = 'In Progress';
+                                                break;
+                                            case 'resolved':
+                                                statusIcon = 'check-circle';
+                                                statusClass = 'status-resolved';
+                                                statusText = 'Resolved';
+                                                break;
+                                            case 'rejected':
+                                                statusIcon = 'times-circle';
+                                                statusClass = 'status-rejected';
+                                                statusText = 'Rejected';
+                                                break;
+                                            default:
+                                                statusIcon = 'clock';
+                                                statusClass = 'status-pending';
+                                                statusText = 'Under Review';
+                                        }
+                                    %>
+                                    <div class="status-indicator <%= statusClass %>">
+                                        <i class="fas fa-<%= statusIcon %>"></i>
+                                        <span><%= statusText %></span>
+                                    </div>
+                                </div>
+                                <% } %>
+
+                                <!-- Admin Remarks/Notes -->
+                                <% if (post.admin_notes) { %>
+                                <div class="admin-remarks" data-status="<%= post.status || 'default' %>">
+                                    <div class="remarks-header">
+                                        <% if (post.status === 'resolved') { %>
+                                            <i class="fas fa-lightbulb"></i>
+                                            <strong>Official Solution</strong>
+                                        <% } else if (post.status === 'rejected') { %>
+                                            <i class="fas fa-info-circle"></i>
+                                            <strong>Admin Response</strong>
+                                        <% } else if (post.status === 'in-progress') { %>
+                                            <i class="fas fa-cogs"></i>
+                                            <strong>Progress Update</strong>
+                                        <% } else { %>
+                                            <i class="fas fa-comment-dots"></i>
+                                            <strong>Admin Note</strong>
+                                        <% } %>
+                                        <span class="admin-badge">
+                                            <i class="fas fa-shield-alt"></i>
+                                            Official
+                                        </span>
+                                    </div>
+                                    <div class="remarks-content">
+                                        <%= post.admin_notes %>
+                                    </div>
+                                    <% if (post.admin_updated_at) { %>
+                                    <div class="remarks-timestamp">
+                                        <i class="fas fa-clock"></i>
+                                        Updated: <%= post.admin_updated_at %>
+                                    </div>
+                                    <% } %>
+                                </div>
+                                <% } %>
+                            </div>
+                            <div class="post-actions">
+                                <button class="action-btn upvote-btn <%= post.userHasVoted ? 'upvoted' : '' %>" onclick="toggleUpvote(this, '<%= post.id %>')">
+                                    <i class="fas fa-arrow-up"></i>
+                                    <span class="upvote-count"><%= post.votes || 0 %></span>
+                                </button>
+                                <button class="action-btn comment-btn" onclick="toggleComments(this, '<%= post.id %>')">
+                                    <i class="fas fa-comment"></i>
+                                    <span><%= post.comment_count || 0 %> comments</span>
+                                </button>
+                                <span class="priority-badge <%= post.priority || 'medium' %>">
+                                    <%= post.priority ? post.priority.charAt(0).toUpperCase() + post.priority.slice(1) : 'Medium' %> Priority
+                                </span>
+                            </div>
+                            <div class="comments-section" style="display: none;">
+                                <div class="add-comment">
+                                    <input type="text" placeholder="Add a comment..." onkeypress="handleCommentSubmit(event, '<%= post.id %>')">
+                                    <button class="comment-submit-btn" onclick="submitComment('<%= post.id %>')">
+                                        <i class="fas fa-paper-plane"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <% }); %>
+                    <% } else { %>
+                        <div class="empty-state">
+                            <div class="empty-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <h3>No Issues Posted Yet</h3>
+                            <p>Be the first to report an issue and help improve your campus experience!</p>
+                            <a href="/profile" class="btn-primary">
+                                <i class="fas fa-user"></i> Go to Profile to Create Post
+                            </a>
+                        </div>
+                    <% } %>
+                <% } else { %>
+                    <div class="auth-required-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <h3>Login Required</h3>
+                        <p>Please log in to view and create issue posts.</p>
+                        <div class="auth-buttons">
+                            <a href="/login" class="btn-primary">Login</a>
+                            <a href="/register" class="btn-secondary">Register</a>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+        </main>
+
+        <!-- Right Sidebar -->
+        <aside class="right-sidebar">
+            <div class="sidebar-card">
+                <h3>Quick Stats</h3>
+                <div class="quick-stats">
+                    <div class="stat-box">
+                        <span class="stat-number"><%= globalStats.activeIssues %></span>
+                        <span class="stat-label">Active Issues</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number"><%= globalStats.resolvedIssues %></span>
+                        <span class="stat-label">Resolved Issues</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number"><%= globalStats.highPriority %></span>
+                        <span class="stat-label">High Priority</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+
+
+
+
+    <script src="/js/auth.js"></script>
+    <script>
+        // Global user variables for JavaScript
+        <% if (isAuthenticated && user) { %>
+            window.currentUserRole = '<%= user.role %>';
+            window.currentUserId = <%= user.id %>;
+        <% } else { %>
+            window.currentUserRole = null;
+            window.currentUserId = null;
+        <% } %>
+    </script>
+    <script src="/js/index.js"></script>
+
+    <% if (isAuthenticated && user && user.role !== 'admin') { %>
+    <script>
+        // Notification Functions for Students
+        let notificationDropdownOpen = false;
+
+        function toggleNotifications() {
+            const dropdown = document.getElementById('notificationDropdown');
+            notificationDropdownOpen = !notificationDropdownOpen;
+            
+            if (notificationDropdownOpen) {
+                dropdown.style.display = 'block';
+                loadNotifications();
+            } else {
+                dropdown.style.display = 'none';
+            }
+        }
+
+        function loadNotifications() {
+            const notificationList = document.getElementById('notificationList');
+            
+            fetch('/api/notifications')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        displayNotifications(data.notifications);
+                        updateNotificationBadge(data.unreadCount);
+                    } else {
+                        notificationList.innerHTML = '<div class="no-notifications">Failed to load notifications</div>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading notifications:', error);
+                    notificationList.innerHTML = '<div class="no-notifications">Error loading notifications</div>';
+                });
+        }
+
+        function displayNotifications(notifications) {
+            const notificationList = document.getElementById('notificationList');
+            
+            if (notifications.length === 0) {
+                notificationList.innerHTML = `
+                    <div class="no-notifications">
+                        <i class="fas fa-inbox"></i>
+                        <span>No notifications yet</span>
+                    </div>
+                `;
+                return;
+            }
+
+            const notificationHTML = notifications.map(notification => {
+                const typeIcon = notification.type === 'post_deleted' ? 'fa-trash text-danger' : 
+                               notification.type === 'personal_message' ? 'fa-comment text-info' : 'fa-bell';
+                
+                return `
+                    <div class="notification-item ${notification.is_read ? '' : 'unread'}" onclick="markAsRead(${notification.id})">
+                        <div class="notification-icon">
+                            <i class="fas ${typeIcon}"></i>
+                        </div>
+                        <div class="notification-content">
+                            <div class="notification-title">${notification.title}</div>
+                            <div class="notification-message">${notification.message.substring(0, 80)}${notification.message.length > 80 ? '...' : ''}</div>
+                            <div class="notification-time">
+                                <i class="fas fa-clock"></i>
+                                ${notification.timeAgo}
+                            </div>
+                        </div>
+                        ${!notification.is_read ? '<div class="unread-dot"></div>' : ''}
+                    </div>
+                `;
+            }).join('');
+
+            notificationList.innerHTML = notificationHTML;
+        }
+
+        function updateNotificationBadge(count) {
+            const badge = document.getElementById('notificationBadge');
+            if (count > 0) {
+                badge.textContent = count > 99 ? '99+' : count;
+                badge.style.display = 'block';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        function markAsRead(notificationId) {
+            fetch(`/api/notifications/${notificationId}/read`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    loadNotifications(); // Reload to update the UI
+                }
+            })
+            .catch(error => console.error('Error marking notification as read:', error));
+        }
+
+        function markAllAsRead() {
+            fetch('/api/notifications/mark-all-read', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    loadNotifications(); // Reload to update the UI
+                }
+            })
+            .catch(error => console.error('Error marking all notifications as read:', error));
+        }
+
+        // Close notification dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('notificationDropdown');
+            const bell = document.querySelector('.notification-bell');
+            
+            if (notificationDropdownOpen && !dropdown.contains(event.target) && !bell.contains(event.target)) {
+                toggleNotifications();
+            }
+        });
+
+        // Load notification count on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            fetch('/api/notifications/count')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        updateNotificationBadge(data.unreadCount);
+                    }
+                })
+                .catch(error => console.error('Error loading notification count:', error));
+        });
+    </script>
+    <% } %>
+</body>
+</html>

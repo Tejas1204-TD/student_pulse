@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quick Remark Test</title>
+</head>
+<body>
+    <h2>Quick Remark Test</h2>
+    <button onclick="testQuickRemark()">Test Quick Remark Function</button>
+    
+    <script>
+        function addQuickRemark(postId, status, message) {
+            console.log('🔥 Quick Remark clicked:', {postId, status, message});
+            alert(`Quick Remark Test:\nPost ID: ${postId}\nStatus: ${status}\nMessage: ${message}`);
+            
+            // Test API call
+            fetch('/admin/posts/1/moderate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    action: 'resolve',
+                    adminNotes: message
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('API Response:', data);
+                alert('API Response: ' + JSON.stringify(data));
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error: ' + error.message);
+            });
+        }
+        
+        function testQuickRemark() {
+            addQuickRemark('1', 'solved', 'Test message - Issue has been resolved!');
+        }
+    </script>
+</body>
+</html>

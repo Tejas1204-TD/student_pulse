@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/admin-modern.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Include Modern Admin Header -->
+    <% 
+        // Set required variables for navigation
+        if (typeof flaggedPosts !== 'undefined') {
+            flaggedCount = flaggedPosts.length;
+        }
+    %>
+    <%- include('../partials/admin-header-new') %>
+
+        <!-- Dashboard Container -->
+        <div class="dashboard-container">
+            <!-- Modern Flagged Posts Content -->
+            <div class="flagged-posts-container">
+                <!-- Header Section -->
+                <div class="page-header">
+                    <div class="header-content">
+                        <div class="header-info">
+                            <h1 class="page-main-title">
+                                <i class="fas fa-flag"></i>
+                                Flagged Posts Management
+                            </h1>
+                            <p class="page-description">Review and moderate posts that have been flagged by the community</p>
+                        </div>
+                        <div class="header-actions">
+                            <button class="action-button secondary" onclick="refreshPage()">
+                                <i class="fas fa-refresh"></i>
+                                <span>Refresh</span>
+                            </button>
+                            <button class="action-button primary" onclick="markAllAsReviewed()">
+                                <i class="fas fa-check-double"></i>
+                                <span>Mark All Reviewed</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics Overview -->
+                <div class="stats-overview">
+                    <div class="overview-stat warning">
+                        <div class="stat-badge warning">
+                            <i class="fas fa-flag"></i>
+                            <span>Flagged</span>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="stat-number"><%= flaggedPosts.length %></h3>
+                            <p class="stat-label">Total Flagged</p>
+                            <div class="stat-progress">
+                                <div class="progress-bar warning" style="width: 75%;"></div>
+                            </div>
+                        </div>
+                        <a href="#" class="stat-action">
+                            <span>View All</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+
+                    <div class="overview-stat info">
+                        <div class="stat-badge info">
+                            <i class="fas fa-clock"></i>
+                            <span>Pending</span>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="stat-number"><%= flaggedPosts.filter(post => !post.admin_notes).length %></h3>
+                            <p class="stat-label">Pending Review</p>
+                            <div class="stat-progress">
+                                <div class="progress-bar info" style="width: 60%;"></div>
+                            </div>
+                        </div>
+                        <a href="#" class="stat-action">
+                            <span>Review</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+
+                    <div class="overview-stat success">
+                        <div class="stat-badge success">
+                            <i class="fas fa-check"></i>
+                            <span>Reviewed</span>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="stat-number"><%= flaggedPosts.filter(post => post.admin_notes).length %></h3>
+                            <p class="stat-label">With Notes</p>
+                            <div class="stat-progress">
+                                <div class="progress-bar success" style="width: 45%;"></div>
+                            </div>
+                        </div>
+                        <a href="#" class="stat-action">
+                            <span>Details</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+
+                    <div class="stat-card success">
+                        <div class="stat-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="stat-number"><%= flaggedPosts.filter(post => post.status === 'resolved').length %></h3>
+                            <p class="stat-label">Resolved</p>
+                            <span class="stat-badge success">Completed</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modern Filters and Search -->
+                <div class="modern-filters-section">
+                    <!-- Search Bar -->
+                    <div class="enhanced-search-container">
+                        <div class="search-wrapper">
+                            <div class="search-icon">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <input type="text" class="enhanced-search-input" placeholder="Search flagged posts by title, content, or category..." id="searchInput">
+                            <div class="search-actions">
+                                <button class="search-clear-btn" onclick="clearSearch()" title="Clear search">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filter Controls Row -->
+                    <div class="filter-controls-row">
+                        <!-- Category Filter -->
+                        <div class="filter-group">
+                            <label class="filter-label">
+                                <i class="fas fa-folder"></i>
+                                Category
+                            </label>
+                            <div class="custom-select-wrapper">
+                                <select id="categoryFilterFlagged" class="custom-select">
+                                    <option value="">All Categories</option>
+                                    <option value="Academic">📚 Academic</option>
+                                    <option value="Infrastructure">🏢 Infrastructure</option>
+                                    <option value="Food">🍽️ Food & Dining</option>
+                                    <option value="Transport">🚌 Transport</option>
+                                    <option value="Sports">⚽ Sports</option>
+                                    <option value="Hostel">🏠 Hostel</option>
+                                    <option value="Events">🎉 Events</option>
+                                    <option value="Other">📋 Other</option>
+                                </select>
+                                <div class="select-arrow">
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Status Filter -->
+                        <div class="filter-group">
+                            <label class="filter-label">
+                                <i class="fas fa-flag"></i>
+                                Status
+                            </label>
+                            <div class="custom-select-wrapper">
+                                <select id="statusFilterFlagged" class="custom-select">
+                                    <option value="">All Status</option>
+                                    <option value="pending">⏳ Pending Review</option>
+                                    <option value="in-progress">🔄 In Progress</option>
+                                    <option value="resolved">✅ Resolved</option>
+                                    <option value="rejected">❌ Rejected</option>
+                                </select>
+                                <div class="select-arrow">
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Priority Filter -->
+                        <div class="filter-group">
+                            <label class="filter-label">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                Priority
+                            </label>
+                            <div class="custom-select-wrapper">
+                                <select id="priorityFilter" class="custom-select">
+                                    <option value="">All Priority</option>
+                                    <option value="high">🔴 High Priority (5+ flags)</option>
+                                    <option value="medium">🟡 Medium Priority (3-4 flags)</option>
+                                    <option value="low">🟢 Low Priority (1-2 flags)</option>
+                                </select>
+                                <div class="select-arrow">
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Clear Filters Button -->
+                        <div class="filter-actions">
+                            <button class="clear-filters-btn" onclick="clearAllFilters()" title="Clear all active filters">
+                                <i class="fas fa-filter-circle-xmark"></i>
+                                <span>Clear All</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Enhanced Filter Tabs -->
+                    <div class="enhanced-filter-tabs">
+                        <button class="enhanced-tab active" data-filter="all" onclick="setActiveFilter('all')">
+                            <div class="tab-icon">
+                                <i class="fas fa-layer-group"></i>
+                            </div>
+                            <div class="tab-content">
+                                <span class="tab-label">All Posts</span>
+                                <span class="tab-count"><%= flaggedPosts.length %></span>
+                            </div>
+                        </button>
+
+                        <button class="enhanced-tab pending" data-filter="pending" onclick="setActiveFilter('pending')">
+                            <div class="tab-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="tab-content">
+                                <span class="tab-label">Pending Review</span>
+                                <span class="tab-count pending"><%= flaggedPosts.filter(post => !post.admin_notes).length %></span>
+                            </div>
+                        </button>
+
+                        <button class="enhanced-tab resolved" data-filter="resolved" onclick="setActiveFilter('resolved')">
+                            <div class="tab-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="tab-content">
+                                <span class="tab-label">Resolved</span>
+                                <span class="tab-count resolved"><%= flaggedPosts.filter(post => post.status === 'resolved').length %></span>
+                            </div>
+                        </button>
+
+                        <button class="enhanced-tab rejected" data-filter="rejected" onclick="setActiveFilter('rejected')">
+                            <div class="tab-icon">
+                                <i class="fas fa-times-circle"></i>
+                            </div>
+                            <div class="tab-content">
+                                <span class="tab-label">Rejected</span>
+                                <span class="tab-count rejected"><%= flaggedPosts.filter(post => post.status === 'rejected').length %></span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- Active Filters Display -->
+                    <div class="active-filters" id="activeFiltersDisplay" style="display: none;">
+                        <div class="active-filters-label">
+                            <i class="fas fa-filter"></i>
+                            Active Filters:
+                        </div>
+                        <div class="active-filters-list" id="activeFiltersList">
+                            <!-- Active filters will be dynamically added here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Posts Grid -->
+                <div class="posts-grid" id="postsContainer">
+                    <% if (flaggedPosts && flaggedPosts.length > 0) { %>
+                        <% flaggedPosts.forEach(post => { %>
+                            <div class="post-card modern <%= post.votes >= 5 ? 'high-priority' : '' %>" 
+                                 data-category="<%= post.category || 'Other' %>"
+                                 data-status="<%= post.status || 'pending' %>"
+                                 data-title="<%= (post.title || '').toLowerCase() %>"
+                                 data-description="<%= (post.description || '').toLowerCase() %>"
+                                 data-votes="<%= post.votes || 0 %>">
+                                
+                                <!-- Post Header -->
+                                <div class="post-header">
+                                    <div class="priority-indicator <%= post.votes >= 5 ? 'high' : 'normal' %>">
+                                        <% if (post.votes >= 5) { %>
+                                            <i class="fas fa-exclamation-triangle"></i>
+                                        <% } else { %>
+                                            <i class="fas fa-flag"></i>
+                                        <% } %>
+                                    </div>
+                                    <div class="post-meta">
+                                        <h3 class="post-author">Anonymous Student</h3>
+                                        <div class="post-info">
+                                            <span class="post-date">
+                                                <i class="fas fa-calendar-alt"></i>
+                                                <%= new Date(post.created_at).toLocaleDateString() %>
+                                            </span>
+                                            <span class="votes-count <%= post.votes >= 5 ? 'high' : '' %>">
+                                                <i class="fas fa-thumbs-up"></i>
+                                                <%= post.votes || 0 %> votes
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="post-status">
+                                        <% if (post.admin_notes) { %>
+                                            <span class="status-badge reviewed">
+                                                <i class="fas fa-eye"></i>
+                                                Reviewed
+                                            </span>
+                                        <% } else { %>
+                                            <span class="status-badge pending">
+                                                <i class="fas fa-clock"></i>
+                                                Pending
+                                            </span>
+                                        <% } %>
+                                    </div>
+                                </div>
+
+                                <!-- Post Content -->
+                                <div class="post-content">
+                                    <p class="post-text"><%= post.description %></p>
+                                    
+                                    <!-- Post Image Display -->
+                                    <% if (post.image_url) { %>
+                                        <div class="post-image-container">
+                                            <img src="<%= post.image_url %>" alt="Post Image" class="post-image" onclick="openImageModal(this.src)">
+                                            <div class="image-overlay">
+                                                <i class="fas fa-expand-alt"></i>
+                                                <span>Click to expand</span>
+                                            </div>
+                                        </div>
+                                    <% } %>
+                                    
+                                    <% if (post.admin_notes) { %>
+                                        <div class="admin-notes-display">
+                                            <h4><i class="fas fa-sticky-note"></i> Admin Notes:</h4>
+                                            <p><%= post.admin_notes %></p>
+                                        </div>
+                                    <% } %>
+                                </div>
+
+                                <!-- Single Line Action Buttons -->
+                                <div class="post-actions-inline">
+                                    <% if (post.status !== 'resolved') { %>
+                                        <button class="action-btn-inline approve" 
+                                                onclick="quickRemark(<%= post.id %>, 'approved')"
+                                                title="Mark as Appropriate">
+                                            <i class="fas fa-check"></i>
+                                            <span>Approve</span>
+                                        </button>
+                                        <button class="action-btn-inline solved" 
+                                                onclick="markAsSolved(<%= post.id %>)"
+                                                title="Mark as Solved/Resolved">
+                                            <i class="fas fa-check-circle"></i>
+                                            <span>Solved</span>
+                                        </button>
+                                        <button class="action-btn-inline warning" 
+                                                onclick="quickRemark(<%= post.id %>, 'warning')"
+                                                title="Issue Warning">
+                                            <i class="fas fa-exclamation-triangle"></i>
+                                            <span>Warning</span>
+                                        </button>
+                                        <button class="action-btn-inline remove" 
+                                                onclick="quickRemark(<%= post.id %>, 'removed')"
+                                                title="Remove Post">
+                                            <i class="fas fa-trash-alt"></i>
+                                            <span>Remove</span>
+                                        </button>
+                                    <% } else { %>
+                                        <span class="resolved-status">
+                                            <i class="fas fa-check-circle"></i>
+                                            Post Resolved
+                                        </span>
+                                    <% } %>
+                                    
+                                    <!-- Always allow remark and details -->
+                                    <button class="action-btn-inline remark" 
+                                            onclick="openCustomRemarkModal(<%= post.id %>)"
+                                            title="<%= post.status === 'resolved' ? 'Add Follow-up Note' : 'Add Custom Remark/Solution' %>">
+                                        <i class="fas fa-comment-dots"></i>
+                                        <span><%= post.status === 'resolved' ? 'Follow-up' : 'Add Remark' %></span>
+                                    </button>
+                                    <button class="action-btn-inline details" 
+                                            onclick="viewPostDetails(<%= post.id %>)"
+                                            title="View Full Details">
+                                        <i class="fas fa-eye"></i>
+                                        <span>Details</span>
+                                    </button>
+                                </div>
+                            </div>
+                        <% }) %>
+                    <% } else { %>
+                        <div class="empty-state">
+                            <div class="empty-icon">
+                                <i class="fas fa-flag"></i>
+                            </div>
+                            <h3>No Flagged Posts</h3>
+                            <p>Great news! There are currently no posts that require moderation.</p>
+                            <button class="action-button primary" onclick="window.location.href='/admin/posts'">
+                                <i class="fas fa-eye"></i>
+                                View All Posts
+                            </button>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<!-- Image Preview Modal -->
+<div class="modal-overlay" id="imageModal">
+    <div class="modal-content image-modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-image"></i> Post Image</h3>
+            <button class="modal-close" onclick="closeImageModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body image-modal-body">
+            <img id="modalImage" src="" alt="Post Image" class="modal-image">
+        </div>
+    </div>
+</div>
+
+<!-- Enhanced Custom Remark Modal -->
+<div class="modal-overlay" id="customRemarkModal">
+    <div class="modal-content modern-modal">
+        <div class="modal-header gradient-header">
+            <div class="header-info">
+                <h3><i class="fas fa-comment-medical"></i> Add Admin Remark</h3>
+                <p class="modal-subtitle">Provide detailed feedback or solution for this post</p>
+            </div>
+            <button class="modal-close modern-close" onclick="closeCustomRemarkModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body enhanced-body">
+            <div class="form-group">
+                <label for="remarkType">Remark Type</label>
+                <select id="remarkType" class="form-control">
+                    <option value="solution">Solution Provided</option>
+                    <option value="feedback">Feedback/Update</option>
+                    <option value="clarification">Need Clarification</option>
+                    <option value="rejected">Issue Rejected</option>
+                    <option value="escalated">Escalated to Department</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="customRemarkText">Detailed Remark/Solution</label>
+                <textarea id="customRemarkText" 
+                          class="form-control enhanced-textarea" 
+                          placeholder="Enter your detailed remark or solution here. Be specific and provide actionable information for the student..."
+                          rows="5"></textarea>
+                <div class="character-counter">
+                    <span id="charCount">0</span>/500 characters
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="markResolved">
+                    <span class="checkmark"></span>
+                    Mark this post as resolved after adding remark
+                </label>
+            </div>
+        </div>
+        <div class="modal-footer enhanced-footer">
+            <button class="action-button secondary modern-btn" onclick="closeCustomRemarkModal()">
+                <i class="fas fa-times"></i>
+                <span>Cancel</span>
+            </button>
+            <button class="action-button primary modern-btn" onclick="submitCustomRemark()">
+                <i class="fas fa-paper-plane"></i>
+                <span>Submit Remark</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="/js/admin-modern.js"></script>
+<script src="/js/quick-remarks.js"></script>
+
+<script>
+// Modern Flagged Posts Functionality
+let currentPostId = null;
+
+// Filter functionality
+document.addEventListener('DOMContentLoaded', function() {
+    initializeFilters();
+    initializeSearch();
+});
+
+function initializeFilters() {
+    const filterTabs = document.querySelectorAll('.filter-tab');
+    const posts = document.querySelectorAll('.post-card');
+    
+    filterTabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            // Remove active from all tabs
+            filterTabs.forEach(t => t.classList.remove('active'));
+            // Add active to clicked tab
+            this.classList.add('active');
+            
+            const filter = this.dataset.filter;
+            filterPosts(filter);
+        });
+    });
+}
+
+function filterPosts(filter) {
+    const posts = document.querySelectorAll('.post-card');
+    
+    posts.forEach(post => {
+        let shouldShow = true;
+        
+        switch(filter) {
+            case 'high-priority':
+                shouldShow = post.dataset.priority === 'high';
+                break;
+            case 'pending':
+                shouldShow = post.dataset.status === 'pending';
+                break;
+            case 'resolved':
+                shouldShow = post.dataset.status === 'reviewed';
+                break;
+            case 'all':
+            default:
+                shouldShow = true;
+        }
+        
+        if (shouldShow) {
+            post.style.display = 'block';
+            post.style.animation = 'fadeIn 0.3s ease';
+        } else {
+            post.style.display = 'none';
+        }
+    });
+}
+
+function initializeSearch() {
+    const searchInput = document.getElementById('searchInput');
+    
+    searchInput.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        const posts = document.querySelectorAll('.post-card');
+        
+        posts.forEach(post => {
+            const content = post.querySelector('.post-text').textContent.toLowerCase();
+            const author = post.querySelector('.post-author').textContent.toLowerCase();
+            
+            if (content.includes(searchTerm) || author.includes(searchTerm)) {
+                post.style.display = 'block';
+                post.style.animation = 'fadeIn 0.3s ease';
+            } else {
+                post.style.display = 'none';
+            }
+        });
+    });
+}
+
+// Mark as Solved function
+function markAsSolved(postId) {
+    if (confirm('Mark this post as solved? This will update the status to resolved.')) {
+        fetch(`/admin/posts/${postId}/moderate`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                action: 'resolve',
+                notes: 'Post marked as resolved by admin'
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification('Post marked as solved successfully!', 'success');
+                setTimeout(() => window.location.reload(), 1000);
+            } else {
+                showNotification('Error: ' + data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('Network error occurred', 'error');
+        });
+    }
+}
+
+// Enhanced Custom remark modal functions
+function openCustomRemarkModal(postId) {
+    currentPostId = postId;
+    const modal = document.getElementById('customRemarkModal');
+    modal.classList.add('active');
+    
+    // Reset form
+    document.getElementById('customRemarkText').value = '';
+    document.getElementById('remarkType').value = 'solution';
+    document.getElementById('markResolved').checked = false;
+    updateCharacterCount();
+    
+    // Focus on textarea
+    setTimeout(() => {
+        document.getElementById('customRemarkText').focus();
+    }, 300);
+}
+
+function closeCustomRemarkModal() {
+    currentPostId = null;
+    const modal = document.getElementById('customRemarkModal');
+    modal.classList.remove('active');
+    
+    // Reset form
+    document.getElementById('customRemarkText').value = '';
+    document.getElementById('remarkType').value = 'solution';
+    document.getElementById('markResolved').checked = false;
+    updateCharacterCount();
+}
+
+function submitCustomRemark() {
+    const remarkText = document.getElementById('customRemarkText').value.trim();
+    const remarkType = document.getElementById('remarkType').value;
+    const markResolved = document.getElementById('markResolved').checked;
+    
+    if (!remarkText) {
+        showNotification('Please enter a remark message.', 'error');
+        return;
+    }
+    
+    if (remarkText.length > 500) {
+        showNotification('Remark is too long. Maximum 500 characters allowed.', 'error');
+        return;
+    }
+    
+    // Prepare the remark with type prefix
+    const formattedRemark = `[${remarkType.toUpperCase()}] ${remarkText}`;
+    
+    fetch(`/admin/posts/${currentPostId}/remark`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            notes: formattedRemark,
+            status: markResolved ? 'resolved' : 'reviewed'
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Remark added successfully!', 'success');
+            closeCustomRemarkModal();
+            setTimeout(() => window.location.reload(), 1000);
+        } else {
+            showNotification('Error: ' + data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('Network error occurred', 'error');
+    });
+}
+
+// Character counter for textarea
+function updateCharacterCount() {
+    const textarea = document.getElementById('customRemarkText');
+    const counter = document.getElementById('charCount');
+    if (textarea && counter) {
+        counter.textContent = textarea.value.length;
+        
+        // Change color based on length
+        if (textarea.value.length > 450) {
+            counter.style.color = '#ef4444';
+        } else if (textarea.value.length > 350) {
+            counter.style.color = '#f59e0b';
+        } else {
+            counter.style.color = '#6b7280';
+        }
+    }
+}
+
+// Notification system
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `notification ${type}`;
+    notification.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+        <span>${message}</span>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Show notification
+    setTimeout(() => {
+        notification.classList.add('show');
+    }, 100);
+    
+    // Hide notification
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => {
+            document.body.removeChild(notification);
+        }, 300);
+    }, 3000);
+}
+
+// Utility functions
+function refreshPage() {
+    window.location.reload();
+}
+
+function markAllAsReviewed() {
+    if (confirm('Are you sure you want to mark all flagged posts as reviewed?')) {
+        // Add logic here for bulk action
+        alert('Feature coming soon!');
+    }
+}
+
+function viewPostDetails(postId) {
+    // Add logic to show detailed view
+    alert('Post details view coming soon!');
+}
+
+// Initialize enhanced functionality
+document.addEventListener('DOMContentLoaded', function() {
+    // Character counter for textarea
+    const textarea = document.getElementById('customRemarkText');
+    if (textarea) {
+        textarea.addEventListener('input', updateCharacterCount);
+    }
+    
+    // Modal backdrop click to close
+    const modal = document.getElementById('customRemarkModal');
+    if (modal) {
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                closeCustomRemarkModal();
+            }
+        });
+    }
+    
+    // ESC key to close modal
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modal.classList.contains('active')) {
+            closeCustomRemarkModal();
+        }
+    });
+});
+
+// Enhanced quick remark with animations
+function quickRemark(postId, action) {
+    const postCard = document.querySelector(`[data-post-id="${postId}"]`) || 
+                     document.querySelector(`.post-card:has([onclick*="${postId}"])`);
+    
+    if (postCard) {
+        postCard.style.opacity = '0.7';
+        postCard.style.transform = 'scale(0.98)';
+    }
+    
+    // Call original quick remark function
+    if (typeof quickRemarkAPI === 'function') {
+        quickRemarkAPI(postId, action);
+    }
+}
+
+// Animation styles
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+`;
+document.head.appendChild(style);
+
+// Add enhanced modal styles
+const enhancedStyles = `
+/* Enhanced Modal Styles */
+.modern-modal {
+    background: linear-gradient(145deg, #ffffff, #f8fafc);
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    border-radius: 16px;
+    max-width: 600px;
+    width: 90%;
+}
+
+.gradient-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 16px 16px 0 0;
+    padding: 1.5rem;
+}
+
+.header-info h3 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.modal-subtitle {
+    margin: 0;
+    opacity: 0.9;
+    font-size: 0.875rem;
+}
+
+.modern-close {
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    padding: 0.5rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.modern-close:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(1.1);
+}
+
+.enhanced-body {
+    padding: 2rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: #374151;
+    font-size: 0.875rem;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.75rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    transition: all 0.3s ease;
+    font-family: inherit;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.enhanced-textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+.character-counter {
+    text-align: right;
+    font-size: 0.75rem;
+    color: #6b7280;
+    margin-top: 0.25rem;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-weight: normal !important;
+}
+
+.checkbox-label input[type="checkbox"] {
+    margin-right: 0.75rem;
+    transform: scale(1.2);
+}
+
+.enhanced-footer {
+    padding: 1.5rem 2rem;
+    background: #f8fafc;
+    border-top: 1px solid #e5e7eb;
+    border-radius: 0 0 16px 16px;
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+}
+
+.modern-btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.modern-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.quick-action-btn.solved {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    border: none;
+}
+
+.quick-action-btn.solved:hover {
+    background: linear-gradient(135deg, #059669, #047857);
+    transform: translateY(-1px);
+}
+
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    z-index: 10000;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+    min-width: 300px;
+}
+
+.notification.show {
+    transform: translateX(0);
+}
+
+.notification.success {
+    background: linear-gradient(135deg, #10b981, #059669);
+}
+
+.notification.error {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+.notification.info {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+}
+
+.modal-overlay {
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal-overlay.active .modern-modal {
+    transform: scale(1);
+    opacity: 1;
+}
+
+.modern-modal {
+    transform: scale(0.9);
+    opacity: 0;
+    transition: all 0.3s ease;
+}
+
+@media (max-width: 768px) {
+    .modern-modal {
+        width: 95%;
+        margin: 1rem;
+    }
+    .enhanced-body {
+        padding: 1.5rem;
+    }
+    .enhanced-footer {
+        padding: 1rem 1.5rem;
+        flex-direction: column;
+    }
+    .modern-btn {
+        justify-content: center;
+    }
+}
+`;
+
+const enhancedStyleSheet = document.createElement('style');
+enhancedStyleSheet.textContent = enhancedStyles;
+document.head.appendChild(enhancedStyleSheet);
+
+// Image Modal Functions
+function openImageModal(imageSrc) {
+    const modal = document.getElementById('imageModal');
+    const modalImage = document.getElementById('modalImage');
+    
+    modalImage.src = imageSrc;
+    modal.classList.add('active');
+    
+    // Prevent body scroll when modal is open
+    document.body.style.overflow = 'hidden';
+}
+
+function closeImageModal() {
+    const modal = document.getElementById('imageModal');
+    modal.classList.remove('active');
+    
+    // Restore body scroll
+    document.body.style.overflow = 'auto';
+}
+
+// Close modal when clicking outside the image
+document.getElementById('imageModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeImageModal();
+    }
+});
+
+// Close modal with Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeImageModal();
+    }
+});
+
+// Enhanced Flagged Posts Filtering Functions
+let currentActiveFilter = 'all';
+let activeFilters = {
+    search: '',
+    category: '',
+    status: '',
+    priority: '',
+    tab: 'all'
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const categoryFilter = document.getElementById('categoryFilterFlagged');
+    const statusFilter = document.getElementById('statusFilterFlagged');
+    const priorityFilter = document.getElementById('priorityFilter');
+
+    if (searchInput) searchInput.addEventListener('input', handleSearchFilter);
+    if (categoryFilter) categoryFilter.addEventListener('change', handleCategoryFilter);
+    if (statusFilter) statusFilter.addEventListener('change', handleStatusFilter);
+    if (priorityFilter) priorityFilter.addEventListener('change', handlePriorityFilter);
+
+    // Initialize filters
+    updateActiveFiltersDisplay();
+});
+
+// Enhanced filter handlers
+function handleSearchFilter() {
+    activeFilters.search = document.getElementById('searchInput').value.toLowerCase();
+    applyAllFilters();
+    updateActiveFiltersDisplay();
+}
+
+function handleCategoryFilter() {
+    activeFilters.category = document.getElementById('categoryFilterFlagged').value;
+    applyAllFilters();
+    updateActiveFiltersDisplay();
+}
+
+function handleStatusFilter() {
+    activeFilters.status = document.getElementById('statusFilterFlagged').value;
+    applyAllFilters();
+    updateActiveFiltersDisplay();
+}
+
+function handlePriorityFilter() {
+    activeFilters.priority = document.getElementById('priorityFilter').value;
+    applyAllFilters();
+    updateActiveFiltersDisplay();
+}
+
+// Set active tab filter
+function setActiveFilter(filterType) {
+    currentActiveFilter = filterType;
+    activeFilters.tab = filterType;
+    
+    // Update tab visual state
+    document.querySelectorAll('.enhanced-tab').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    document.querySelector(`[data-filter="${filterType}"]`).classList.add('active');
+    
+    applyAllFilters();
+    updateActiveFiltersDisplay();
+}
+
+// Apply all active filters
+function applyAllFilters() {
+    const cards = document.querySelectorAll('.post-card');
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+        let shouldShow = true;
+
+        // Search filter
+        if (activeFilters.search) {
+            const title = (card.dataset.title || '').toLowerCase();
+            const description = (card.dataset.description || '').toLowerCase();
+            const category = (card.dataset.category || '').toLowerCase();
+            
+            const matchesSearch = title.includes(activeFilters.search) || 
+                                description.includes(activeFilters.search) || 
+                                category.includes(activeFilters.search);
+            
+            if (!matchesSearch) shouldShow = false;
+        }
+
+        // Category filter
+        if (activeFilters.category && shouldShow) {
+            const category = card.dataset.category || '';
+            if (category.toLowerCase() !== activeFilters.category.toLowerCase()) {
+                shouldShow = false;
+            }
+        }
+
+        // Status filter
+        if (activeFilters.status && shouldShow) {
+            const status = card.dataset.status || '';
+            if (status.toLowerCase() !== activeFilters.status.toLowerCase()) {
+                shouldShow = false;
+            }
+        }
+
+        // Priority filter
+        if (activeFilters.priority && shouldShow) {
+            const votes = parseInt(card.dataset.votes || '0');
+            switch (activeFilters.priority) {
+                case 'high':
+                    if (votes < 5) shouldShow = false;
+                    break;
+                case 'medium':
+                    if (votes < 3 || votes >= 5) shouldShow = false;
+                    break;
+                case 'low':
+                    if (votes >= 3) shouldShow = false;
+                    break;
+            }
+        }
+
+        // Tab filter
+        if (activeFilters.tab !== 'all' && shouldShow) {
+            switch (activeFilters.tab) {
+                case 'pending':
+                    const hasNotes = card.querySelector('.admin-notes-content');
+                    if (hasNotes && hasNotes.textContent.trim()) shouldShow = false;
+                    break;
+                case 'resolved':
+                    const status = card.dataset.status || '';
+                    if (status.toLowerCase() !== 'resolved') shouldShow = false;
+                    break;
+                case 'rejected':
+                    const statusRej = card.dataset.status || '';
+                    if (statusRej.toLowerCase() !== 'rejected') shouldShow = false;
+                    break;
+            }
+        }
+
+        // Apply visibility with animation
+        if (shouldShow) {
+            card.style.display = '';
+            card.style.animation = 'slideInUp 0.3s ease';
+            visibleCount++;
+        } else {
+            card.style.display = 'none';
+        }
+    });
+
+    updateTabCounts();
+    updateVisibleCount(visibleCount);
+}
+
+// Clear search specifically
+function clearSearch() {
+    document.getElementById('searchInput').value = '';
+    activeFilters.search = '';
+    applyAllFilters();
+    updateActiveFiltersDisplay();
+}
+
+// Clear all filters
+function clearAllFilters() {
+    // Reset all filter inputs
+    document.getElementById('searchInput').value = '';
+    document.getElementById('categoryFilterFlagged').value = '';
+    document.getElementById('statusFilterFlagged').value = '';
+    document.getElementById('priorityFilter').value = '';
+    
+    // Reset active filters object
+    activeFilters = {
+        search: '',
+        category: '',
+        status: '',
+        priority: '',
+        tab: 'all'
+    };
+    
+    // Reset to "All Posts" tab
+    currentActiveFilter = 'all';
+    setActiveFilter('all');
+    
+    // Apply filters and show notification
+    applyAllFilters();
+    updateActiveFiltersDisplay();
+    
+    showNotification('All filters cleared successfully', 'success');
+}
+
+// Update active filters display
+function updateActiveFiltersDisplay() {
+    const activeFiltersDisplay = document.getElementById('activeFiltersDisplay');
+    const activeFiltersList = document.getElementById('activeFiltersList');
+    
+    if (!activeFiltersDisplay || !activeFiltersList) return;
+    
+    const hasActiveFilters = activeFilters.search || activeFilters.category || 
+                           activeFilters.status || activeFilters.priority || 
+                           activeFilters.tab !== 'all';
+    
+    if (hasActiveFilters) {
+        activeFiltersDisplay.style.display = 'flex';
+        activeFiltersList.innerHTML = '';
+        
+        // Add active filter tags
+        if (activeFilters.search) {
+            activeFiltersList.appendChild(createFilterTag('Search', activeFilters.search, 'search'));
+        }
+        if (activeFilters.category) {
+            activeFiltersList.appendChild(createFilterTag('Category', activeFilters.category, 'category'));
+        }
+        if (activeFilters.status) {
+            activeFiltersList.appendChild(createFilterTag('Status', activeFilters.status, 'status'));
+        }
+        if (activeFilters.priority) {
+            activeFiltersList.appendChild(createFilterTag('Priority', activeFilters.priority, 'priority'));
+        }
+        if (activeFilters.tab !== 'all') {
+            const tabNames = {
+                'pending': 'Pending',
+                'resolved': 'Resolved',
+                'rejected': 'Rejected'
+            };
+            activeFiltersList.appendChild(createFilterTag('Tab', tabNames[activeFilters.tab], 'tab'));
+        }
+    } else {
+        activeFiltersDisplay.style.display = 'none';
+    }
+}
+
+// Create filter tag element
+function createFilterTag(type, value, filterKey) {
+    const tag = document.createElement('div');
+    tag.className = 'active-filter-tag';
+    tag.innerHTML = `
+        <span>${type}: ${value}</span>
+        <button class="active-filter-remove" onclick="removeFilter('${filterKey}')">
+            <i class="fas fa-times"></i>
+        </button>
+    `;
+    return tag;
+}
+
+// Remove specific filter
+function removeFilter(filterKey) {
+    switch (filterKey) {
+        case 'search':
+            document.getElementById('searchInput').value = '';
+            activeFilters.search = '';
+            break;
+        case 'category':
+            document.getElementById('categoryFilterFlagged').value = '';
+            activeFilters.category = '';
+            break;
+        case 'status':
+            document.getElementById('statusFilterFlagged').value = '';
+            activeFilters.status = '';
+            break;
+        case 'priority':
+            document.getElementById('priorityFilter').value = '';
+            activeFilters.priority = '';
+            break;
+        case 'tab':
+            setActiveFilter('all');
+            return; // setActiveFilter handles the rest
+    }
+    
+    applyAllFilters();
+    updateActiveFiltersDisplay();
+}
+
+// Update tab counts dynamically
+function updateTabCounts() {
+    const allPosts = document.querySelectorAll('.post-card').length;
+    const pending = document.querySelectorAll('.post-card').length - 
+                   document.querySelectorAll('.post-card .admin-notes-content:not(:empty)').length;
+    const resolved = document.querySelectorAll('.post-card[data-status="resolved"]').length;
+    const rejected = document.querySelectorAll('.post-card[data-status="rejected"]').length;
+    
+    // Update counts in tabs
+    const updateTabCount = (filter, count) => {
+        const tab = document.querySelector(`[data-filter="${filter}"] .tab-count`);
+        if (tab) tab.textContent = count;
+    };
+    
+    updateTabCount('all', allPosts);
+    updateTabCount('pending', pending);
+    updateTabCount('resolved', resolved);
+    updateTabCount('rejected', rejected);
+}
+
+function updateVisibleCount(count) {
+    console.log(`Showing ${count} posts after filtering`);
+    
+    // Update any visible count display if exists
+    const countDisplay = document.querySelector('.results-count');
+    if (countDisplay) {
+        countDisplay.textContent = `Showing ${count} posts`;
+    }
+}
+
+// Enhanced notification system
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+        <div class="notification-content">
+            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+            <span>${message}</span>
+        </div>
+        <button class="notification-close" onclick="this.parentElement.remove()">
+            <i class="fas fa-times"></i>
+        </button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Auto remove after 3 seconds
+    setTimeout(() => {
+        if (notification.parentElement) {
+            notification.remove();
+        }
+    }, 3000);
+}
+
+// Add CSS for notifications
+const notificationStyles = `
+    .notification {
+        position: fixed;
+        top: 2rem;
+        right: 2rem;
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 1rem 1.5rem;
+        box-shadow: var(--shadow-lg);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-width: 300px;
+        animation: slideInRight 0.3s ease;
+    }
+    
+    .notification-success { border-left: 4px solid var(--success-color); }
+    .notification-error { border-left: 4px solid var(--error-color); }
+    .notification-info { border-left: 4px solid var(--info-color); }
+    
+    .notification-content {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: var(--text-primary);
+    }
+    
+    .notification-close {
+        background: none;
+        border: none;
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0.25rem;
+        border-radius: 4px;
+    }
+    
+    .notification-close:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+    }
+    
+    @keyframes slideInRight {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+    
+    @keyframes slideInUp {
+        from { transform: translateY(20px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+`;
+
+// Add notification styles to page
+const notificationStyleSheet = document.createElement('style');
+notificationStyleSheet.textContent = notificationStyles;
+document.head.appendChild(notificationStyleSheet);
+</script>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Modern Admin Scripts -->
+    <script src="/js/admin-modern.js"></script>
+    <script src="/js/quick-remarks.js"></script>
+</body>
+</html>

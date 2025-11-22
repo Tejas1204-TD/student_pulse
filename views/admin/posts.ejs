@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/admin-modern.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Include Modern Admin Header -->
+    <%- include('../partials/admin-header-new') %>
+
+    <!-- Main Content Wrapper -->
+    <div class="dashboard-container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="header-content">
+                <div class="header-info">
+                    <% if (userInfo) { %>
+                        <h1 class="page-main-title">
+                            <i class="fas fa-user"></i>
+                            Posts by <%= userInfo.name %>
+                        </h1>
+                        <p class="page-description">Manage posts from <%= userInfo.name %> (<%= userInfo.email %>)</p>
+                    <% } else { %>
+                        <h1 class="page-main-title">
+                            <i class="fas fa-file-alt"></i>
+                            Posts Management
+                        </h1>
+                        <p class="page-description">Manage and moderate all student posts in the system</p>
+                    <% } %>
+                </div>
+                <div class="header-actions">
+                    <button class="action-button secondary" onclick="refreshPage()">
+                        <i class="fas fa-refresh"></i>
+                        <span>Refresh</span>
+                    </button>
+                    <button class="action-button primary" onclick="exportPosts()">
+                        <i class="fas fa-download"></i>
+                        <span>Export</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Overview -->
+        <div class="stats-overview">
+            <div class="overview-stat success">
+                <div class="stat-badge success">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Total</span>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number"><%= posts.length %></h3>
+                    <p class="stat-label">Total Posts</p>
+                    <div class="stat-progress">
+                        <div class="progress-bar success" style="width: 72%;"></div>
+                    </div>
+                </div>
+                <a href="#" class="stat-action">
+                    <span>View All</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="overview-stat warning">
+                <div class="stat-badge warning">
+                    <i class="fas fa-clock"></i>
+                    <span>Pending</span>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number"><%= posts.filter(p => p.status === 'pending').length %></h3>
+                    <p class="stat-label">Pending Review</p>
+                    <div class="stat-progress">
+                        <div class="progress-bar warning" style="width: 45%;"></div>
+                    </div>
+                </div>
+                <a href="#" class="stat-action">
+                    <span>Review</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="overview-stat info">
+                <div class="stat-badge info">
+                    <i class="fas fa-spinner"></i>
+                    <span>Progress</span>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number"><%= posts.filter(p => p.status === 'in-progress').length %></h3>
+                    <p class="stat-label">In Progress</p>
+                    <div class="stat-progress">
+                        <div class="progress-bar info" style="width: 30%;"></div>
+                    </div>
+                </div>
+                <a href="#" class="stat-action">
+                    <span>Monitor</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="overview-stat primary">
+                <div class="stat-badge primary">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Resolved</span>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number"><%= posts.filter(p => p.status === 'resolved').length %></h3>
+                    <p class="stat-label">Completed</p>
+                    <div class="stat-progress">
+                        <div class="progress-bar primary" style="width: 80%;"></div>
+                    </div>
+                </div>
+                <a href="#" class="stat-action">
+                    <span>Archive</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Posts Management Section -->
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2><i class="fas fa-tasks"></i> Posts Directory</h2>
+                <div class="section-actions">
+                    <div class="search-filters">
+                        <input type="text" id="postSearch" placeholder="Search posts..." class="search-input">
+                        <select id="statusFilter" class="filter-select">
+                            <option value="">All Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="resolved">Resolved</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                        <select id="categoryFilter" class="filter-select">
+                            <option value="">All Categories</option>
+                            <option value="Academic">Academic</option>
+                            <option value="Infrastructure">Infrastructure</option>
+                            <option value="Food">Food</option>
+                            <option value="Transport">Transport</option>
+                            <option value="Sports">Sports</option>
+                            <option value="Other">Other</option>
+                        </select>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="posts-grid-container">
+                <% if (posts && posts.length > 0) { %>
+                    <div class="posts-grid" id="postsGrid">
+                        <% posts.forEach(post => { %>
+                            <div class="modern-post-card" 
+                                 data-status="<%= post.status %>" 
+                                 data-category="<%= post.category %>"
+                                 data-title="<%= post.title.toLowerCase() %>"
+                                 data-description="<%= (post.description || '').toLowerCase() %>">
+                                
+                                <div class="post-card-header">
+                                    <div class="post-meta-section">
+                                        <div class="author-info">
+                                            <div class="profile-avatar">
+                                                <i class="fas fa-user"></i>
+                                            </div>
+                                            <div class="author-details">
+                                                <span class="author-name"><%= post.user_name || 'Unknown User' %></span>
+                                                <span class="post-time"><%= post.timeAgo || 'Recently' %></span>
+                                            </div>
+                                        </div>
+                                        <div class="post-id-badge">#<%= post.id %></div>
+                                    </div>
+                                    <div class="post-badges-section">
+                                        <span class="status-badge <%= post.status %>">
+                                            <i class="fas fa-<%= post.status === 'pending' ? 'clock' : post.status === 'resolved' ? 'check' : post.status === 'in-progress' ? 'spinner' : 'times' %>"></i>
+                                            <%= post.status.charAt(0).toUpperCase() + post.status.slice(1) %>
+                                        </span>
+
+                                        <% if (post.category) { %>
+                                        <span class="category-badge">
+                                            <i class="fas fa-tag"></i>
+                                            <%= post.category %>
+                                        </span>
+                                        <% } %>
+                                    </div>
+                                </div>
+
+                                <div class="post-card-content">
+                                    <h4 class="post-title"><%= post.title %></h4>
+                                    <p class="post-description"><%= (post.description || '').substring(0, 150) %><% if ((post.description || '').length > 150) { %>...<% } %></p>
+                                    
+                                    <!-- Post Image Display -->
+                                    <% if (post.image_url) { %>
+                                        <div class="post-image-container">
+                                            <img src="<%= post.image_url %>" alt="Post Image" class="post-image" onclick="openImageModal(this.src)">
+                                            <div class="image-overlay">
+                                                <i class="fas fa-expand-alt"></i>
+                                                <span>Click to expand</span>
+                                            </div>
+                                        </div>
+                                    <% } %>
+                                    
+                                    <div class="post-details-grid">
+                                        <div class="detail-row">
+                                            <div class="detail-item">
+                                                <i class="fas fa-eye detail-icon"></i>
+                                                <span class="detail-value"><%= post.views || 0 %> views</span>
+                                            </div>
+                                            <div class="detail-item">
+                                                <i class="fas fa-thumbs-up detail-icon"></i>
+                                                <span class="detail-value"><%= post.votes || 0 %> votes</span>
+                                            </div>
+                                            <div class="detail-item">
+                                                <i class="fas fa-calendar detail-icon"></i>
+                                                <span class="detail-value"><%= new Date(post.created_at).toLocaleDateString() %></span>
+                                            </div>
+                                        </div>
+                                        <% if (post.admin_notes) { %>
+                                        <div class="admin-notes-section">
+                                            <div class="notes-header">
+                                                <i class="fas fa-sticky-note"></i>
+                                                <span>Admin Notes</span>
+                                            </div>
+                                            <p class="admin-notes"><%= post.admin_notes %></p>
+                                        </div>
+                                        <% } %>
+                                    </div>
+                                </div>
+                                
+                                <div class="post-card-footer">
+                                    <div class="post-actions">
+                                        <% if (post.status === 'pending') { %>
+                                            <button class="action-btn success-btn" onclick="moderatePost(<%= post.id %>, 'approve')" title="Approve Post">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                            <button class="action-btn danger-btn" onclick="moderatePost(<%= post.id %>, 'reject')" title="Reject Post">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        <% } else if (post.status === 'in-progress') { %>
+                                            <button class="action-btn success-btn" onclick="moderatePost(<%= post.id %>, 'resolve')" title="Mark Resolved">
+                                                <i class="fas fa-check-circle"></i>
+                                            </button>
+                                        <% } %>
+                                        
+                                        <div class="action-group">
+                                            <button class="action-btn primary-btn" onclick="viewPostDetails(<%= post.id %>)" title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="action-btn secondary-btn" onclick="addRemark(<%= post.id %>)" title="Add Remark">
+                                                <i class="fas fa-comment"></i>
+                                            </button>
+                                            <button class="action-btn danger-btn" onclick="deletePost(<%= post.id %>)" title="Delete Post">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }) %>
+                    </div>
+                <% } else { %>
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <h3>No Posts Found</h3>
+                        <p>No posts found matching the current filters.</p>
+                        <button class="action-button primary" onclick="refreshPage()">
+                            <i class="fas fa-refresh"></i>
+                            <span>Refresh</span>
+                        </button>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Enhanced search and filter functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const postSearch = document.getElementById('postSearch');
+            const statusFilter = document.getElementById('statusFilter');
+            const categoryFilter = document.getElementById('categoryFilter');
+            const priorityFilter = document.getElementById('priorityFilter');
+            
+            if (postSearch) postSearch.addEventListener('input', filterPosts);
+            if (statusFilter) statusFilter.addEventListener('change', filterPosts);
+            if (categoryFilter) categoryFilter.addEventListener('change', filterPosts);
+        });
+
+        function filterPosts() {
+            const searchTerm = document.getElementById('postSearch').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const cards = document.querySelectorAll('.modern-post-card');
+
+            cards.forEach(card => {
+                const title = card.dataset.title;
+                const description = card.dataset.description;
+                const status = card.dataset.status;
+                const category = card.dataset.category;
+
+                const matchesSearch = title.includes(searchTerm) || description.includes(searchTerm);
+                const matchesStatus = !statusFilter || status === statusFilter;
+                const matchesCategory = !categoryFilter || category === categoryFilter;
+
+                if (matchesSearch && matchesStatus && matchesCategory) {
+                    card.style.display = '';
+                    card.style.animation = 'fadeIn 0.3s ease';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function moderatePost(postId, action) {
+            if (confirm(`Are you sure you want to ${action} this post?`)) {
+                fetch(`/admin/posts/${postId}/moderate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ action: action })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showNotification(`Post ${action}d successfully!`, 'success');
+                        setTimeout(() => window.location.reload(), 1500);
+                    } else {
+                        showNotification('Failed to moderate post', 'error');
+                    }
+                })
+                .catch(error => {
+                    showNotification('Error occurred while moderating post', 'error');
+                });
+            }
+        }
+
+        function viewPostDetails(postId) {
+            showNotification('Post details feature coming soon!', 'info');
+        }
+
+        function addRemark(postId) {
+            const remark = prompt('Enter your remark:');
+            if (remark && remark.trim()) {
+                fetch(`/admin/posts/${postId}/remark`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ remark: remark.trim() })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showNotification('Remark added successfully!', 'success');
+                        setTimeout(() => window.location.reload(), 1500);
+                    } else {
+                        showNotification('Failed to add remark', 'error');
+                    }
+                })
+                .catch(error => {
+                    showNotification('Error occurred while adding remark', 'error');
+                });
+            }
+        }
+
+        function deletePost(postId) {
+            if (confirm('Are you sure you want to delete this post? This action cannot be undone.')) {
+                showNotification('Delete feature coming soon!', 'info');
+            }
+        }
+        
+        function refreshPage() {
+            window.location.reload();
+        }
+        
+        function exportPosts() {
+            showNotification('Export feature will be available soon!', 'info');
+        }
+
+        // Image Modal Functions
+        function openImageModal(imageSrc) {
+            let modal = document.getElementById('imageModal');
+            if (!modal) {
+                // Create modal if it doesn't exist
+                modal = document.createElement('div');
+                modal.id = 'imageModal';
+                modal.className = 'modal-overlay';
+                modal.innerHTML = `
+                    <div class="modal-content image-modal-content">
+                        <div class="modal-header">
+                            <h3><i class="fas fa-image"></i> Post Image</h3>
+                            <button class="modal-close" onclick="closeImageModal()">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="modal-body image-modal-body">
+                            <img id="modalImage" src="" alt="Post Image" class="modal-image">
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+
+                // Add event listeners
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        closeImageModal();
+                    }
+                });
+            }
+            
+            const modalImage = document.getElementById('modalImage');
+            modalImage.src = imageSrc;
+            modal.classList.add('active');
+            
+            // Prevent body scroll when modal is open
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeImageModal() {
+            const modal = document.getElementById('imageModal');
+            if (modal) {
+                modal.classList.remove('active');
+            }
+            
+            // Restore body scroll
+            document.body.style.overflow = 'auto';
+        }
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeImageModal();
+                closeDeleteModal();
+            }
+        });
+
+        // Delete Post Functions
+        let postToDelete = null;
+
+        function deletePost(postId) {
+            postToDelete = postId;
+            const modal = document.getElementById('deletePostModal');
+            modal.classList.add('active');
+            
+            // Reset form
+            document.getElementById('deleteReason').value = '';
+            document.getElementById('deleteReasonCount').textContent = '0';
+            document.getElementById('notifyStudent').checked = true;
+            document.getElementById('confirmDeleteBtn').disabled = true;
+            
+            // Prevent body scroll
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeDeleteModal() {
+            const modal = document.getElementById('deletePostModal');
+            modal.classList.remove('active');
+            postToDelete = null;
+            
+            // Restore body scroll
+            document.body.style.overflow = 'auto';
+        }
+
+        function confirmDeletePost() {
+            if (!postToDelete) return;
+            
+            const reason = document.getElementById('deleteReason').value.trim();
+            const notifyStudent = document.getElementById('notifyStudent').checked;
+            
+            if (!reason) {
+                showNotification('Please provide a reason for deletion', 'error');
+                return;
+            }
+            
+            // Show loading state
+            const confirmBtn = document.getElementById('confirmDeleteBtn');
+            confirmBtn.disabled = true;
+            confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+            
+            // Send delete request
+            fetch(`/admin/posts/${postToDelete}/moderate`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    action: 'delete',
+                    adminNotes: reason,
+                    notifyStudent: notifyStudent
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('Post deleted successfully', 'success');
+                    closeDeleteModal();
+                    // Remove post from UI
+                    const postCard = document.querySelector(`[data-post-id="${postToDelete}"]`);
+                    if (postCard) {
+                        postCard.remove();
+                    }
+                    // Refresh page after a short delay
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                } else {
+                    showNotification(data.error || 'Failed to delete post', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Failed to delete post', 'error');
+            })
+            .finally(() => {
+                // Reset button state
+                confirmBtn.disabled = false;
+                confirmBtn.innerHTML = '<i class="fas fa-trash"></i> Delete Post';
+            });
+        }
+
+        // Character count for delete reason
+        document.addEventListener('DOMContentLoaded', function() {
+            const deleteReasonTextarea = document.getElementById('deleteReason');
+            const charCount = document.getElementById('deleteReasonCount');
+            const confirmBtn = document.getElementById('confirmDeleteBtn');
+            
+            if (deleteReasonTextarea) {
+                deleteReasonTextarea.addEventListener('input', function() {
+                    const length = this.value.length;
+                    charCount.textContent = length;
+                    
+                    // Enable/disable confirm button based on content
+                    confirmBtn.disabled = length === 0 || length > 500;
+                    
+                    // Color coding for character count
+                    if (length > 450) {
+                        charCount.style.color = '#ef4444';
+                    } else if (length > 350) {
+                        charCount.style.color = '#f59e0b';
+                    } else {
+                        charCount.style.color = '#6b7280';
+                    }
+                });
+            }
+        });
+
+        // Enhanced notification function
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check' : type === 'error' ? 'exclamation' : 'info'}-circle"></i>
+                <span>${message}</span>
+                <button onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
+            `;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 4000);
+        }
+    </script>
+
+    <!-- Delete Post Modal -->
+    <div class="modal-overlay" id="deletePostModal">
+        <div class="modal-content modern-modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-exclamation-triangle"></i> Delete Post</h3>
+                <button class="modal-close" onclick="closeDeleteModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="warning-message">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>This action will permanently delete the post. The student will be notified with your remark.</p>
+                </div>
+                
+                <div class="form-group">
+                    <label for="deleteReason">Reason for Deletion (Required)</label>
+                    <textarea id="deleteReason" placeholder="Please provide a reason for deleting this post (e.g., Inappropriate content, Spam, Duplicate post, etc.)" rows="4" required></textarea>
+                    <div class="char-count">
+                        <span id="deleteReasonCount">0</span>/500 characters
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="notifyStudent" checked>
+                        Notify student about deletion with remark
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+                <button class="btn-danger" onclick="confirmDeletePost()" id="confirmDeleteBtn" disabled>
+                    <i class="fas fa-trash"></i>
+                    Delete Post
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modern Admin Scripts -->
+    <script src="/js/admin-modern.js"></script>
+</body>
+</html>

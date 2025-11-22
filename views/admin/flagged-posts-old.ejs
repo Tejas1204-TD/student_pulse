@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/admin-modern.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Include Modern Admin Header -->
+    <% 
+        // Set required variables for navigation
+        if (typeof flaggedPosts !== 'undefined') {
+            flaggedCount = flaggedPosts.length;
+        }
+    %>
+    <%- include('../partials/admin-header-new') %>
+
+            <!-- Modern Flagged Posts Content -->
+            <div class="flagged-posts-container">
+                <!-- Header Section -->
+                <div class="page-header">
+                    <div class="header-content">
+                        <div class="header-info">
+                            <h1 class="page-main-title">
+                                <i class="fas fa-flag"></i>
+                                Flagged Posts Management
+                            </h1>
+                            <p class="page-description">Review and moderate posts that have been flagged by the community</p>
+                        </div>
+                        <div class="header-actions">
+                            <button class="action-button secondary" onclick="refreshPage()">
+                                <i class="fas fa-refresh"></i>
+                                <span>Refresh</span>
+                            </button>
+                            <button class="action-button primary" onclick="markAllAsReviewed()">
+                                <i class="fas fa-check-double"></i>
+                                <span>Mark All Reviewed</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics Overview -->
+                <div class="flagged-stats">
+                    <div class="stat-card urgent">
+                        <div class="stat-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="stat-number"><%= flaggedPosts.filter(post => post.votes >= 5).length %></h3>
+                            <p class="stat-label">High Priority</p>
+                            <span class="stat-badge urgent">5+ Votes</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card warning">
+                        <div class="stat-icon">
+                            <i class="fas fa-flag"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="stat-number"><%= flaggedPosts.length %></h3>
+                            <p class="stat-label">Total Flagged</p>
+                            <span class="stat-badge warning">Pending Review</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card info">
+                        <div class="stat-icon">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="stat-number"><%= flaggedPosts.filter(post => post.admin_notes).length %></h3>
+                            <p class="stat-label">Reviewed</p>
+                            <span class="stat-badge info">With Notes</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card success">
+                        <div class="stat-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 class="stat-number"><%= flaggedPosts.filter(post => post.status === 'resolved').length %></h3>
+                            <p class="stat-label">Resolved</p>
+                            <span class="stat-badge success">Completed</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters and Search -->
+                <div class="filters-section">
+                    <div class="search-container">
+                        <div class="search-input-wrapper">
+                            <i class="fas fa-search"></i>
+                            <input type="text" class="search-input" placeholder="Search posts by content, author..." id="searchInput">
+                        </div>
+                    </div>
+                    
+                    <div class="filter-tabs">
+                        <button class="filter-tab active" data-filter="all">
+                            <i class="fas fa-list"></i>
+                            <span>All Posts</span>
+                            <span class="tab-count"><%= flaggedPosts.length %></span>
+                        </button>
+                        <button class="filter-tab" data-filter="high-priority">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>High Priority</span>
+                            <span class="tab-count"><%= flaggedPosts.filter(post => post.votes >= 5).length %></span>
+                        </button>
+                        <button class="filter-tab" data-filter="pending">
+                            <i class="fas fa-clock"></i>
+                            <span>Pending</span>
+                            <span class="tab-count"><%= flaggedPosts.filter(post => !post.admin_notes).length %></span>
+                        </button>
+                        <button class="filter-tab" data-filter="resolved">
+                            <i class="fas fa-check"></i>
+                            <span>Resolved</span>
+                            <span class="tab-count"><%= flaggedPosts.filter(post => post.status === 'resolved').length %></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Posts Grid -->
+                <div class="posts-grid" id="postsContainer">
+                    <% if (flaggedPosts && flaggedPosts.length > 0) { %>
+                        <% flaggedPosts.forEach(post => { %>
+                            <div class="post-card modern <%= post.votes >= 5 ? 'high-priority' : '' %>" 
+                                 data-priority="<%= post.votes >= 5 ? 'high' : 'normal' %>"
+                                 data-status="<%= post.admin_notes ? 'reviewed' : 'pending' %>">
+                                
+                                <!-- Post Header -->
+                                <div class="post-header">
+                                    <div class="priority-indicator <%= post.votes >= 5 ? 'high' : 'normal' %>">
+                                        <% if (post.votes >= 5) { %>
+                                            <i class="fas fa-exclamation-triangle"></i>
+                                        <% } else { %>
+                                            <i class="fas fa-flag"></i>
+                                        <% } %>
+                                    </div>
+                                    <div class="post-meta">
+                                        <h3 class="post-author">Anonymous Student</h3>
+                                        <div class="post-info">
+                                            <span class="post-date">
+                                                <i class="fas fa-calendar-alt"></i>
+                                                <%= new Date(post.created_at).toLocaleDateString() %>
+                                            </span>
+                                            <span class="votes-count <%= post.votes >= 5 ? 'high' : '' %>">
+                                                <i class="fas fa-thumbs-up"></i>
+                                                <%= post.votes || 0 %> votes
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="post-status">
+                                        <% if (post.admin_notes) { %>
+                                            <span class="status-badge reviewed">
+                                                <i class="fas fa-eye"></i>
+                                                Reviewed
+                                            </span>
+                                        <% } else { %>
+                                            <span class="status-badge pending">
+                                                <i class="fas fa-clock"></i>
+                                                Pending
+                                            </span>
+                                        <% } %>
+                                    </div>
+                                </div>
+
+                                <!-- Post Content -->
+                                <div class="post-content">
+                                    <p class="post-text"><%= post.description %></p>
+                                    
+                                    <% if (post.admin_notes) { %>
+                                        <div class="admin-notes-display">
+                                            <h4><i class="fas fa-sticky-note"></i> Admin Notes:</h4>
+                                            <p><%= post.admin_notes %></p>
+                                        </div>
+                                    <% } %>
+                                </div>
+
+                                <!-- Quick Actions -->
+                                <div class="post-actions">
+                                    <div class="action-group left">
+                                        <button class="quick-action-btn approve" 
+                                                onclick="quickRemark(<%= post.id %>, 'approved')"
+                                                title="Mark as Appropriate">
+                                            <i class="fas fa-check"></i>
+                                            <span>Approve</span>
+                                        </button>
+                                        <button class="quick-action-btn warning" 
+                                                onclick="quickRemark(<%= post.id %>, 'warning')"
+                                                title="Issue Warning">
+                                            <i class="fas fa-exclamation"></i>
+                                            <span>Warning</span>
+                                        </button>
+                                        <button class="quick-action-btn remove" 
+                                                onclick="quickRemark(<%= post.id %>, 'removed')"
+                                                title="Remove Post">
+                                            <i class="fas fa-trash"></i>
+                                            <span>Remove</span>
+                                        </button>
+                                    </div>
+                                    
+                                    <div class="action-group right">
+                                        <button class="action-btn secondary" 
+                                                onclick="openCustomRemarkModal(<%= post.id %>)"
+                                                title="Add Custom Note">
+                                            <i class="fas fa-edit"></i>
+                                            <span>Custom Note</span>
+                                        </button>
+                                        <button class="action-btn info" 
+                                                onclick="viewPostDetails(<%= post.id %>)"
+                                                title="View Full Details">
+                                            <i class="fas fa-eye"></i>
+                                            <span>Details</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }) %>
+                    <% } else { %>
+                        <div class="empty-state">
+                            <div class="empty-icon">
+                                <i class="fas fa-flag"></i>
+                            </div>
+                            <h3>No Flagged Posts</h3>
+                            <p>Great news! There are currently no posts that require moderation.</p>
+                            <button class="action-button primary" onclick="window.location.href='/admin/posts'">
+                                <i class="fas fa-eye"></i>
+                                View All Posts
+                            </button>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<!-- Custom Remark Modal -->
+<div class="modal-overlay" id="customRemarkModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-edit"></i> Add Custom Remark</h3>
+            <button class="modal-close" onclick="closeCustomRemarkModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <textarea id="customRemarkText" placeholder="Enter your custom remark here..." rows="4"></textarea>
+        </div>
+        <div class="modal-footer">
+            <button class="action-button secondary" onclick="closeCustomRemarkModal()">
+                <i class="fas fa-times"></i>
+                Cancel
+            </button>
+            <button class="action-button primary" onclick="submitCustomRemark()">
+                <i class="fas fa-check"></i>
+                Submit Remark
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="/js/admin-modern.js"></script>
+<script src="/js/quick-remarks.js"></script>
+
+<script>
+// Modern Flagged Posts Functionality
+let currentPostId = null;
+
+// Filter functionality
+document.addEventListener('DOMContentLoaded', function() {
+    initializeFilters();
+    initializeSearch();
+});
+
+function initializeFilters() {
+    const filterTabs = document.querySelectorAll('.filter-tab');
+    const posts = document.querySelectorAll('.post-card');
+    
+    filterTabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            // Remove active from all tabs
+            filterTabs.forEach(t => t.classList.remove('active'));
+            // Add active to clicked tab
+            this.classList.add('active');
+            
+            const filter = this.dataset.filter;
+            filterPosts(filter);
+        });
+    });
+}
+
+function filterPosts(filter) {
+    const posts = document.querySelectorAll('.post-card');
+    
+    posts.forEach(post => {
+        let shouldShow = true;
+        
+        switch(filter) {
+            case 'high-priority':
+                shouldShow = post.dataset.priority === 'high';
+                break;
+            case 'pending':
+                shouldShow = post.dataset.status === 'pending';
+                break;
+            case 'resolved':
+                shouldShow = post.dataset.status === 'reviewed';
+                break;
+            case 'all':
+            default:
+                shouldShow = true;
+        }
+        
+        if (shouldShow) {
+            post.style.display = 'block';
+            post.style.animation = 'fadeIn 0.3s ease';
+        } else {
+            post.style.display = 'none';
+        }
+    });
+}
+
+function initializeSearch() {
+    const searchInput = document.getElementById('searchInput');
+    
+    searchInput.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        const posts = document.querySelectorAll('.post-card');
+        
+        posts.forEach(post => {
+            const content = post.querySelector('.post-text').textContent.toLowerCase();
+            const author = post.querySelector('.post-author').textContent.toLowerCase();
+            
+            if (content.includes(searchTerm) || author.includes(searchTerm)) {
+                post.style.display = 'block';
+                post.style.animation = 'fadeIn 0.3s ease';
+            } else {
+                post.style.display = 'none';
+            }
+        });
+    });
+}
+
+// Custom remark modal functions
+function openCustomRemarkModal(postId) {
+    currentPostId = postId;
+    document.getElementById('customRemarkModal').classList.add('active');
+    document.getElementById('customRemarkText').focus();
+}
+
+function closeCustomRemarkModal() {
+    currentPostId = null;
+    document.getElementById('customRemarkModal').classList.remove('active');
+    document.getElementById('customRemarkText').value = '';
+}
+
+function submitCustomRemark() {
+    const remarkText = document.getElementById('customRemarkText').value.trim();
+    
+    if (!remarkText) {
+        alert('Please enter a remark message.');
+        return;
+    }
+    
+    if (currentPostId && typeof quickRemarkCustom === 'function') {
+        quickRemarkCustom(currentPostId, remarkText);
+        closeCustomRemarkModal();
+    }
+}
+
+// Utility functions
+function refreshPage() {
+    window.location.reload();
+}
+
+function markAllAsReviewed() {
+    if (confirm('Are you sure you want to mark all flagged posts as reviewed?')) {
+        // Add logic here for bulk action
+        alert('Feature coming soon!');
+    }
+}
+
+function viewPostDetails(postId) {
+    // Add logic to show detailed view
+    alert('Post details view coming soon!');
+}
+
+// Enhanced quick remark with animations
+function quickRemark(postId, action) {
+    const postCard = document.querySelector(`[data-post-id="${postId}"]`) || 
+                     document.querySelector(`.post-card:has([onclick*="${postId}"])`);
+    
+    if (postCard) {
+        postCard.style.opacity = '0.7';
+        postCard.style.transform = 'scale(0.98)';
+    }
+    
+    // Call original quick remark function
+    if (typeof quickRemarkAPI === 'function') {
+        quickRemarkAPI(postId, action);
+    }
+}
+
+// Animation styles
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+`;
+document.head.appendChild(style);
+</script>
+
+</body>
+</html>

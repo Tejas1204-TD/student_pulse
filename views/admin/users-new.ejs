@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/admin-modern.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Include Modern Admin Header -->
+    <% userCount = users.length; %>
+    <%- include('../partials/admin-header-new') %>
+
+    <!-- Main Content Wrapper -->
+    <div class="dashboard-container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="header-content">
+                <div class="header-info">
+                    <h1 class="page-main-title">
+                        <i class="fas fa-users"></i>
+                        User Management
+                    </h1>
+                    <p class="page-description">Manage and monitor all registered students and admins</p>
+                </div>
+                <div class="header-actions">
+                    <button class="action-button secondary" onclick="refreshPage()">
+                        <i class="fas fa-refresh"></i>
+                        <span>Refresh</span>
+                    </button>
+                    <button class="action-button primary" onclick="exportUsers()">
+                        <i class="fas fa-download"></i>
+                        <span>Export Users</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Overview -->
+        <div class="stats-overview">
+            <div class="overview-stat success">
+                <div class="stat-badge success">
+                    <i class="fas fa-users"></i>
+                    <span>Total</span>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number"><%= users.length %></h3>
+                    <p class="stat-label">Total Users</p>
+                    <div class="stat-progress">
+                        <div class="progress-bar success" style="width: 85%;"></div>
+                    </div>
+                </div>
+                <a href="#" class="stat-action">
+                    <span>View All</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="overview-stat info">
+                <div class="stat-badge info">
+                    <i class="fas fa-user-graduate"></i>
+                    <span>Students</span>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number"><%= users.filter(u => u.role === 'student').length %></h3>
+                    <p class="stat-label">Student Accounts</p>
+                    <div class="stat-progress">
+                        <div class="progress-bar info" style="width: 70%;"></div>
+                    </div>
+                </div>
+                <a href="#" class="stat-action">
+                    <span>Details</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="overview-stat warning">
+                <div class="stat-badge warning">
+                    <i class="fas fa-user-shield"></i>
+                    <span>Admins</span>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number"><%= users.filter(u => u.role === 'admin').length %></h3>
+                    <p class="stat-label">Admin Accounts</p>
+                    <div class="stat-progress">
+                        <div class="progress-bar warning" style="width: 25%;"></div>
+                    </div>
+                </div>
+                <a href="#" class="stat-action">
+                    <span>Manage</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="overview-stat primary">
+                <div class="stat-badge primary">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Activity</span>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number"><%= Math.round(users.reduce((sum, u) => sum + (u.post_count || 0), 0) / users.length) || 0 %></h3>
+                    <p class="stat-label">Avg Posts</p>
+                    <div class="stat-progress">
+                        <div class="progress-bar primary" style="width: 60%;"></div>
+                    </div>
+                </div>
+                <a href="#" class="stat-action">
+                    <span>Analytics</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Users Management Section -->
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2><i class="fas fa-users-cog"></i> User Directory</h2>
+                <div class="section-actions">
+                    <div class="search-filters">
+                        <input type="text" id="userSearch" placeholder="Search users..." class="search-input">
+                        <select id="branchFilter" class="filter-select">
+                            <option value="">All Branches</option>
+                            <option value="Computer Science">Computer Science</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Mechanical">Mechanical</option>
+                            <option value="Civil">Civil</option>
+                            <option value="Electrical">Electrical</option>
+                        </select>
+                        <select id="roleFilter" class="filter-select">
+                            <option value="">All Roles</option>
+                            <option value="student">Students</option>
+                            <option value="admin">Admins</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="users-grid-container">
+                <% if (users && users.length > 0) { %>
+                    <div class="users-grid" id="usersGrid">
+                        <% users.forEach(user => { %>
+                            <div class="modern-user-card" data-branch="<%= user.branch || '' %>" data-role="<%= user.role %>" data-name="<%= user.name.toLowerCase() %>" data-email="<%= user.email.toLowerCase() %>">
+                                <div class="user-card-header">
+                                    <div class="user-avatar-section">
+                                        <div class="profile-avatar <%= user.role %>-avatar">
+                                            <% if (user.role === 'admin') { %>
+                                                <i class="fas fa-user-shield"></i>
+                                            <% } else { %>
+                                                <i class="fas fa-user-graduate"></i>
+                                            <% } %>
+                                        </div>
+                                        <div class="user-status-badge">
+                                            <span class="status-indicator active"></span>
+                                        </div>
+                                    </div>
+                                    <div class="user-badge-section">
+                                        <span class="role-badge <%= user.role %>">
+                                            <%= user.role.charAt(0).toUpperCase() + user.role.slice(1) %>
+                                        </span>
+                                    </div>
+                                </div>
+                                
+                                <div class="user-card-content">
+                                    <h4 class="user-name"><%= user.name %></h4>
+                                    <p class="user-email"><%= user.email %></p>
+                                    
+                                    <div class="user-details-grid">
+                                        <div class="detail-row">
+                                            <div class="detail-item">
+                                                <i class="fas fa-graduation-cap detail-icon"></i>
+                                                <div class="detail-info">
+                                                    <span class="detail-label">Branch</span>
+                                                    <span class="detail-value"><%= user.branch || 'Not specified' %></span>
+                                                </div>
+                                            </div>
+                                            <% if (user.year && user.year > 0) { %>
+                                            <div class="detail-item">
+                                                <i class="fas fa-calendar detail-icon"></i>
+                                                <div class="detail-info">
+                                                    <span class="detail-label">Year</span>
+                                                    <span class="detail-value"><%= user.year %></span>
+                                                </div>
+                                            </div>
+                                            <% } %>
+                                        </div>
+                                        <div class="detail-row">
+                                            <div class="detail-item">
+                                                <i class="fas fa-file-alt detail-icon"></i>
+                                                <div class="detail-info">
+                                                    <span class="detail-label">Posts</span>
+                                                    <span class="detail-value posts-count"><%= user.post_count || 0 %></span>
+                                                </div>
+                                            </div>
+                                            <div class="detail-item">
+                                                <i class="fas fa-clock detail-icon"></i>
+                                                <div class="detail-info">
+                                                    <span class="detail-label">Joined</span>
+                                                    <span class="detail-value"><%= user.joinedAgo || 'Recently' %></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="user-card-footer">
+                                    <div class="user-id-section">
+                                        <span class="user-id">ID: <%= user.id %></span>
+                                    </div>
+                                    <div class="user-actions">
+                                        <a href="/admin/posts?user=<%= user.id %>" class="action-btn primary-btn" title="View Posts">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="mailto:<%= user.email %>" class="action-btn secondary-btn" title="Send Email">
+                                            <i class="fas fa-envelope"></i>
+                                        </a>
+                                        <% if (user.role !== 'admin') { %>
+                                            <button class="action-btn danger-btn" title="Manage User" onclick="manageUser(<%= user.id %>)">
+                                                <i class="fas fa-cog"></i>
+                                            </button>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }) %>
+                    </div>
+                <% } else { %>
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h3>No Users Found</h3>
+                        <p>No registered users found in the system.</p>
+                        <button class="action-button primary" onclick="refreshPage()">
+                            <i class="fas fa-refresh"></i>
+                            <span>Refresh</span>
+                        </button>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Enhanced search and filter functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const userSearch = document.getElementById('userSearch');
+            const branchFilter = document.getElementById('branchFilter');
+            const roleFilter = document.getElementById('roleFilter');
+            
+            if (userSearch) userSearch.addEventListener('input', filterUsers);
+            if (branchFilter) branchFilter.addEventListener('change', filterUsers);
+            if (roleFilter) roleFilter.addEventListener('change', filterUsers);
+        });
+
+        function filterUsers() {
+            const searchTerm = document.getElementById('userSearch').value.toLowerCase();
+            const branchFilter = document.getElementById('branchFilter').value;
+            const roleFilter = document.getElementById('roleFilter').value;
+            const cards = document.querySelectorAll('.modern-user-card');
+
+            cards.forEach(card => {
+                const name = card.dataset.name;
+                const email = card.dataset.email;
+                const branch = card.dataset.branch;
+                const role = card.dataset.role;
+
+                const matchesSearch = name.includes(searchTerm) || email.includes(searchTerm);
+                const matchesBranch = !branchFilter || branch === branchFilter;
+                const matchesRole = !roleFilter || role === roleFilter;
+
+                if (matchesSearch && matchesBranch && matchesRole) {
+                    card.style.display = '';
+                    card.style.animation = 'fadeIn 0.3s ease';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function manageUser(userId) {
+            showNotification('User management features coming soon!', 'info');
+        }
+        
+        function refreshPage() {
+            window.location.reload();
+        }
+        
+        function exportUsers() {
+            showNotification('Export feature will be available soon!', 'info');
+        }
+
+        // Enhanced notification function
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check' : type === 'error' ? 'exclamation' : 'info'}-circle"></i>
+                <span>${message}</span>
+                <button onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
+            `;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 4000);
+        }
+    </script>
+
+    <!-- Modern Admin Scripts -->
+    <script src="/js/admin-modern.js"></script>
+</body>
+</html>
